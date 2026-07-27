@@ -1,0 +1,85 @@
+"use client";
+
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { ImagePreview } from "@/components/shared/image-preview";
+import { LinkCell } from "@/components/shared/link-cell";
+import { TableSkeleton } from "@/components/shared/table-skeleton";
+import { Pencil, Trash2 } from "lucide-react";
+import type { SheetRow } from "@/types";
+import type { ContentItem } from "@/lib/content/schema";
+
+interface ContentTableProps {
+  rows: SheetRow<ContentItem>[];
+  isLoading: boolean;
+  onEdit: (row: SheetRow<ContentItem>) => void;
+  onDelete: (row: SheetRow<ContentItem>) => void;
+}
+
+const COLUMN_COUNT = 6;
+
+export function ContentTable({ rows, isLoading, onEdit, onDelete }: ContentTableProps) {
+  return (
+    <div className="overflow-x-auto rounded-lg border bg-background">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-12">No</TableHead>
+            <TableHead className="w-20">Preview</TableHead>
+            <TableHead>Referensi</TableHead>
+            <TableHead>Link File</TableHead>
+            <TableHead className="min-w-48">Comment</TableHead>
+            <TableHead className="w-24 text-right">Aksi</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {isLoading ? (
+            <TableSkeleton columns={COLUMN_COUNT} />
+          ) : (
+            rows.map((row, index) => (
+              <TableRow key={row.rowNumber}>
+                <TableCell className="text-muted-foreground">{index + 1}</TableCell>
+                <TableCell>
+                  <ImagePreview url={row.data.preview} />
+                </TableCell>
+                <TableCell className="max-w-56 align-top">
+                  <p className="line-clamp-3 text-sm font-medium">{row.data.referensi}</p>
+                </TableCell>
+                <TableCell className="align-top">
+                  <LinkCell url={row.data.linkFile} />
+                </TableCell>
+                <TableCell className="max-w-72 align-top">
+                  <p className="line-clamp-3 text-sm text-muted-foreground">
+                    {row.data.comment || "-"}
+                  </p>
+                </TableCell>
+                <TableCell className="align-top">
+                  <div className="flex justify-end gap-1">
+                    <Button variant="ghost" size="icon" onClick={() => onEdit(row)}>
+                      <Pencil className="size-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="text-destructive hover:text-destructive"
+                      onClick={() => onDelete(row)}
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
