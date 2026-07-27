@@ -1,3 +1,5 @@
+import { getActiveTabGid } from "@/lib/google/sheets-service";
+
 function requireEnv(name: string): string {
   const value = process.env[name];
   if (!value) {
@@ -16,12 +18,18 @@ function requireEnvInt(name: string): number {
   return value;
 }
 
+export const CONTENT_ACTIVE_GID_METADATA_KEY = "cms_content_active_gid";
+export const KOL_ACTIVE_GID_METADATA_KEY = "cms_kol_active_gid";
+
 export const contentSheetConfig = {
   get spreadsheetId() {
     return requireEnv("CONTENT_SHEET_ID");
   },
-  get gid() {
-    return requireEnvInt("CONTENT_SHEET_GID");
+  metadataKey: CONTENT_ACTIVE_GID_METADATA_KEY,
+  /** Active tab gid: whatever was last switched to in the UI, falling back to the env var. */
+  async getGid(): Promise<number> {
+    const override = await getActiveTabGid(this.spreadsheetId, this.metadataKey);
+    return override ?? requireEnvInt("CONTENT_SHEET_GID");
   },
 };
 
@@ -29,7 +37,9 @@ export const kolSheetConfig = {
   get spreadsheetId() {
     return requireEnv("KOL_SHEET_ID");
   },
-  get gid() {
-    return requireEnvInt("KOL_SHEET_GID");
+  metadataKey: KOL_ACTIVE_GID_METADATA_KEY,
+  async getGid(): Promise<number> {
+    const override = await getActiveTabGid(this.spreadsheetId, this.metadataKey);
+    return override ?? requireEnvInt("KOL_SHEET_GID");
   },
 };

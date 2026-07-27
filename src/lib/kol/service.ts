@@ -11,7 +11,7 @@ import type { SheetTableResult } from "@/types";
 export async function listKol(): Promise<SheetTableResult<KolItem>> {
   return fetchSheetTable<KolItem>(
     kolSheetConfig.spreadsheetId,
-    kolSheetConfig.gid,
+    await kolSheetConfig.getGid(),
     KOL_FIELDS,
     (getCell) => ({
       username: getCell("username"),
@@ -31,7 +31,7 @@ export async function listKol(): Promise<SheetTableResult<KolItem>> {
 export async function createKol(values: KolItem): Promise<number> {
   return appendSheetRow(
     kolSheetConfig.spreadsheetId,
-    kolSheetConfig.gid,
+    await kolSheetConfig.getGid(),
     KOL_FIELDS,
     values
   );
@@ -43,7 +43,7 @@ export async function updateKol(
 ): Promise<void> {
   await updateSheetRow(
     kolSheetConfig.spreadsheetId,
-    kolSheetConfig.gid,
+    await kolSheetConfig.getGid(),
     rowNumber,
     KOL_FIELDS,
     values
@@ -53,7 +53,7 @@ export async function updateKol(
 export async function deleteKol(rowNumber: number): Promise<void> {
   await deleteSheetRow(
     kolSheetConfig.spreadsheetId,
-    kolSheetConfig.gid,
+    await kolSheetConfig.getGid(),
     rowNumber
   );
 }

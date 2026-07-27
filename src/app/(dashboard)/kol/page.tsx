@@ -19,6 +19,7 @@ import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { NewSheetTabDialog } from "@/components/shared/new-sheet-tab-dialog";
+import { ActiveTabSwitcher } from "@/components/shared/active-tab-switcher";
 import { UnmappedColumnsWarning } from "@/components/shared/unmapped-columns-warning";
 import { ApiRequestError, fetcher } from "@/lib/fetcher";
 import { KOL_ACTION_OPTIONS } from "@/lib/kol/constants";
@@ -177,6 +178,7 @@ export default function KolPage() {
               ))}
             </SelectContent>
           </Select>
+          <ActiveTabSwitcher target="kol" />
         </div>
         <div className="flex gap-2">
           <NewSheetTabDialog target="kol" />

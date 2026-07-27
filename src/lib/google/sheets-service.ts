@@ -21,6 +21,15 @@ import type { FieldConfig, SheetRow, SheetTableResult } from "@/types";
  *    aliases (see `buildColumnMap`). If a required column's header text does not
  *    match any configured alias, create/update for that field will fail fast
  *    with a descriptive error instead of silently writing to the wrong column.
+ *
+ * Which tab (gid) each module reads/writes can be switched at runtime from the
+ * UI (see components/shared/active-tab-switcher.tsx) instead of only via env
+ * var + redeploy. The chosen gid is stored as spreadsheet-scoped Developer
+ * Metadata (`getActiveTabGid`/`setActiveTabGid` below) — a small piece of
+ * data attached to the spreadsheet itself, invisible in the grid, so the
+ * active tab is shared by every admin/device rather than per-browser. The env
+ * var (`CONTENT_SHEET_GID`/`KOL_SHEET_GID`) is only the fallback used before
+ * any switch has ever been made.
  */
 
 const DATA_RANGE_COLUMNS = "A1:Z1000";
@@ -291,6 +300,92 @@ export async function createSheetTab(
 
   resolvedSheetCache.set(`${spreadsheetId}:${sheetId}`, { title, sheetId });
   return { sheetId, title };
+}
+
+/** Lists every tab in a spreadsheet, for populating a "switch active tab" UI. */
+export async function listSpreadsheetTabs(
+  spreadsheetId: string
+): Promise<{ gid: number; title: string }[]> {
+  const sheets = getSheetsClient();
+  const { data } = await sheets.spreadsheets.get({ spreadsheetId });
+
+  return (data.sheets ?? [])
+    .map((s) => ({ gid: s.properties?.sheetId, title: s.properties?.title }))
+    .filter((s): s is { gid: number; title: string } => s.gid != null && !!s.title);
+}
+
+async function findDeveloperMetadata(spreadsheetId: string, metadataKey: string) {
+  const sheets = getSheetsClient();
+  const { data } = await sheets.spreadsheets.developerMetadata.search({
+    spreadsheetId,
+    requestBody: {
+      dataFilters: [{ developerMetadataLookup: { metadataKey } }],
+    },
+  });
+  return data.matchedDeveloperMetadata?.[0]?.developerMetadata ?? null;
+}
+
+/**
+ * Reads the "active tab" override for a module (Content or KOL), stored as
+ * spreadsheet-scoped Developer Metadata rather than a visible cell — this is
+ * what lets an admin switch tabs from the UI without touching env vars/redeploy.
+ * Returns null if no override has been set yet (caller should fall back to the
+ * env var default in that case).
+ */
+export async function getActiveTabGid(
+  spreadsheetId: string,
+  metadataKey: string
+): Promise<number | null> {
+  const metadata = await findDeveloperMetadata(spreadsheetId, metadataKey);
+  const raw = metadata?.metadataValue;
+  if (!raw) return null;
+  const gid = Number(raw);
+  return Number.isNaN(gid) ? null : gid;
+}
+
+/** Sets (creating or updating) the active-tab override described above. */
+export async function setActiveTabGid(
+  spreadsheetId: string,
+  metadataKey: string,
+  gid: number
+): Promise<void> {
+  const sheets = getSheetsClient();
+  const existing = await findDeveloperMetadata(spreadsheetId, metadataKey);
+
+  if (existing) {
+    await sheets.spreadsheets.batchUpdate({
+      spreadsheetId,
+      requestBody: {
+        requests: [
+          {
+            updateDeveloperMetadata: {
+              dataFilters: [{ developerMetadataLookup: { metadataKey } }],
+              developerMetadata: { metadataValue: String(gid) },
+              fields: "metadataValue",
+            },
+          },
+        ],
+      },
+    });
+  } else {
+    await sheets.spreadsheets.batchUpdate({
+      spreadsheetId,
+      requestBody: {
+        requests: [
+          {
+            createDeveloperMetadata: {
+              developerMetadata: {
+                metadataKey,
+                metadataValue: String(gid),
+                location: { spreadsheet: true },
+                visibility: "DOCUMENT",
+              },
+            },
+          },
+        ],
+      },
+    });
+  }
 }
 
 async function getHeaderRow(spreadsheetId: string, gid: number): Promise<string[]> {

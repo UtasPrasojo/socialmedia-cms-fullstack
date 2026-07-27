@@ -103,7 +103,7 @@ Salin `.env.example` ke `.env.local`, lalu isi:
 | `ADMIN_USERNAME` | Username admin |
 | `ADMIN_PASSWORD_HASH` | Hash bcrypt dari password admin (lihat di bawah) |
 | `CONTENT_SHEET_ID` | ID spreadsheet Manajemen Konten (dari URL sheet) |
-| `CONTENT_SHEET_GID` | Angka `gid` tab yang dipakai (dari URL sheet) |
+| `CONTENT_SHEET_GID` | Tab default sebelum admin pernah switch dari UI (lihat bagian "Tab aktif" di bawah) |
 | `KOL_SHEET_ID` / `KOL_SHEET_GID` | Sama, untuk sheet KOL |
 | `GOOGLE_SHEETS_CLIENT_EMAIL` | Email service account |
 | `GOOGLE_SHEETS_PRIVATE_KEY` | Private key service account (format PEM, `\n` literal) |
@@ -146,12 +146,28 @@ otomatis dilakukan oleh script di atas.
    https://docs.google.com/spreadsheets/d/<SHEET_ID>/edit?gid=<GID>#gid=<GID>
    ```
 
+## Tab aktif (bisa di-switch langsung dari UI)
+
+Dropdown "Tab" di toolbar Manajemen Konten/KOL memungkinkan admin **mengganti
+tab aktif kapan saja tanpa ubah env var atau redeploy** — cocok untuk sheet
+yang dipecah per bulan (April, Mei, Juni, dst).
+
+Pilihan tab tersimpan sebagai **Developer Metadata** di level spreadsheet
+(lihat `getActiveTabGid`/`setActiveTabGid` di
+`src/lib/google/sheets-service.ts`) — bukan cookie/localStorage per browser,
+jadi begitu satu admin switch tab, **semua admin/device langsung ikut
+melihat tab yang sama** (bukan cuma yang melakukan switch). `..._SHEET_GID` di
+env var tetap ada sebagai default awal, dipakai hanya sebelum switch pertama
+kali dilakukan.
+
+Endpoint terkait: `GET /api/sheets/tabs?target=content|kol` (daftar tab +
+tab aktif) dan `POST /api/sheets/active-tab` (ganti tab aktif).
+
 ## Menyesuaikan nama sheet, range, dan kolom
 
-- **Tab/sheet mana yang dipakai** diatur lewat `..._SHEET_GID` (bukan nama
-  tab) — aplikasi otomatis resolve gid tsb ke judul tab yang berlaku saat itu
-  lewat Sheets API, jadi **rename tab di Google Sheets aman**, tidak perlu
-  ubah kode/env.
+- **Rename tab di Google Sheets aman** — aplikasi mengenali tab lewat gid
+  (angka), lalu resolve ke judul tab yang berlaku saat itu lewat Sheets API,
+  jadi rename tidak perlu ubah kode/env.
 - **Kolom yang dibaca/ditulis**: edit `CONTENT_FIELDS` di
   `src/lib/content/schema.ts` atau `KOL_FIELDS` di `src/lib/kol/schema.ts`.
   Tiap field punya `aliases` — daftar kemungkinan teks header di sheet asli
@@ -195,14 +211,15 @@ Buka [http://localhost:3000](http://localhost:3000) — akan redirect ke
 
 **Manajemen Konten**: tabel spreadsheet-style (Preview thumbnail, Referensi,
 Link File yang bisa diklik, Comment), search, tambah/edit/hapus baris, upload
-gambar (atau tempel URL langsung), serta tombol "Tab Baru" untuk membuat tab
-sheet baru dengan header yang sama.
+gambar (atau tempel URL langsung), dropdown **Tab aktif** untuk switch tab
+sheet langsung dari UI, serta tombol "Tab Baru" untuk membuat tab sheet baru
+dengan header yang sama.
 
 **Manajemen KOL**: tabel dengan kolom NO, Username, Keputusan Sebelum Nego,
 Action (dropdown berwarna, bisa diubah cepat langsung dari tabel tanpa buka
 form), Schedule, Payment, Paket, Final Price (format Rupiah), Schedule Up,
-Output IG & Output TikTok (link), plus search username, filter status, dan
-tombol "Tab Baru".
+Output IG & Output TikTok (link), plus search username, filter status,
+dropdown **Tab aktif**, dan tombol "Tab Baru".
 
 ## Catatan implementasi
 

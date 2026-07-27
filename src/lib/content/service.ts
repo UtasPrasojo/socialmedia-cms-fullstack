@@ -11,7 +11,7 @@ import type { SheetTableResult } from "@/types";
 export async function listContent(): Promise<SheetTableResult<ContentItem>> {
   return fetchSheetTable<ContentItem>(
     contentSheetConfig.spreadsheetId,
-    contentSheetConfig.gid,
+    await contentSheetConfig.getGid(),
     CONTENT_FIELDS,
     (getCell) => ({
       preview: getCell("preview"),
@@ -25,7 +25,7 @@ export async function listContent(): Promise<SheetTableResult<ContentItem>> {
 export async function createContent(values: ContentItem): Promise<number> {
   return appendSheetRow(
     contentSheetConfig.spreadsheetId,
-    contentSheetConfig.gid,
+    await contentSheetConfig.getGid(),
     CONTENT_FIELDS,
     values
   );
@@ -37,7 +37,7 @@ export async function updateContent(
 ): Promise<void> {
   await updateSheetRow(
     contentSheetConfig.spreadsheetId,
-    contentSheetConfig.gid,
+    await contentSheetConfig.getGid(),
     rowNumber,
     CONTENT_FIELDS,
     values
@@ -47,7 +47,7 @@ export async function updateContent(
 export async function deleteContent(rowNumber: number): Promise<void> {
   await deleteSheetRow(
     contentSheetConfig.spreadsheetId,
-    contentSheetConfig.gid,
+    await contentSheetConfig.getGid(),
     rowNumber
   );
 }
