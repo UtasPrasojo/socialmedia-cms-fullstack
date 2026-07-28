@@ -128,3 +128,44 @@
     @apply font-sans;
   }
 }
+
+/* Success/error toast messages: Poppins, sized up for readability on tablet
+   and laptop screens (sonner's own defaults are mobile-first and cramped). */
+.cn-toast {
+  font-family: var(--font-poppins), var(--font-sans);
+  --width: 320px;
+}
+
+.cn-toast [data-title] {
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.cn-toast [data-description] {
+  font-weight: 400;
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 768px) {
+  .cn-toast {
+    --width: 380px;
+  }
+  .cn-toast [data-title] {
+    font-size: 0.9375rem;
+  }
+  .cn-toast [data-description] {
+    font-size: 0.875rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cn-toast {
+    --width: 420px;
+  }
+  .cn-toast [data-title] {
+    font-size: 1rem;
+  }
+  .cn-toast [data-description] {
+    font-size: 0.9375rem;
+  }
+}
