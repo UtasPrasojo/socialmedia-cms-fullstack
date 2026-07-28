@@ -12,7 +12,12 @@ function getPrivateKey() {
       "GOOGLE_SHEETS_PRIVATE_KEY is not set. Check your .env.local / Vercel project settings."
     );
   }
-  return raw.replace(/\\n/g, "\n");
+  const trimmed = raw.trim();
+  const unwrapped =
+    trimmed.startsWith('"') && trimmed.endsWith('"')
+      ? trimmed.slice(1, -1)
+      : trimmed;
+  return unwrapped.replace(/\\n/g, "\n");
 }
 
 function getClientEmail() {
