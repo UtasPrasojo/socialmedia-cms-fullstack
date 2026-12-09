@@ -1,5 +1,7 @@
 "use client";
 
+import { ContentCards } from "./content-cards";
+import { RecordCardSkeleton } from "@/components/shared/record-card";
 import {
   Table,
   TableBody,
@@ -27,7 +29,9 @@ const COLUMN_COUNT = 6;
 
 export function ContentTable({ rows, isLoading, onEdit, onDelete }: ContentTableProps) {
   return (
-    <div className="overflow-x-auto rounded-lg border bg-background">
+    <>
+    {isLoading ? <RecordCardSkeleton /> : <ContentCards rows={rows} onEdit={onEdit} onDelete={onDelete} />}
+    <div className="hidden lg:block overflow-x-auto rounded-2xl border border-border/70 bg-white">
       <Table>
         <TableHeader>
           <TableRow>
@@ -47,7 +51,7 @@ export function ContentTable({ rows, isLoading, onEdit, onDelete }: ContentTable
               <TableRow key={row.rowNumber}>
                 <TableCell className="text-muted-foreground">{index + 1}</TableCell>
                 <TableCell>
-                  <ImagePreview url={row.data.preview} />
+                  <ImagePreview url={row.data.previewUrl ?? row.data.preview} />
                 </TableCell>
                 <TableCell className="max-w-56 align-top">
                   <p className="line-clamp-3 text-sm font-medium">{row.data.referensi}</p>
@@ -62,13 +66,14 @@ export function ContentTable({ rows, isLoading, onEdit, onDelete }: ContentTable
                 </TableCell>
                 <TableCell className="align-top">
                   <div className="flex justify-end gap-1">
-                    <Button variant="ghost" size="icon" onClick={() => onEdit(row)}>
+                    <Button variant="ghost" size="icon" aria-label="Edit content" onClick={() => onEdit(row)}>
                       <Pencil className="size-4" />
                     </Button>
                     <Button
                       variant="ghost"
                       size="icon"
                       className="text-destructive hover:text-destructive"
+                      aria-label="Hapus content"
                       onClick={() => onDelete(row)}
                     >
                       <Trash2 className="size-4" />
@@ -81,5 +86,6 @@ export function ContentTable({ rows, isLoading, onEdit, onDelete }: ContentTable
         </TableBody>
       </Table>
     </div>
+    </>
   );
 }

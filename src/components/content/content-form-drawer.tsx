@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
 import { ImageUploadField } from "@/components/shared/image-upload-field";
-import { contentFormSchema, type ContentItem } from "@/lib/content/schema";
+import { contentFormSchema, contentPatchSchema, type ContentItem } from "@/lib/content/schema";
 import type { SheetRow } from "@/types";
 
 const EMPTY_FORM: ContentItem = {
@@ -29,7 +29,7 @@ interface ContentFormDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initial: SheetRow<ContentItem> | null;
-  onSubmit: (values: ContentItem) => Promise<void>;
+  onSubmit: (values: Partial<ContentItem>) => Promise<void>;
 }
 
 export function ContentFormDrawer({
@@ -69,7 +69,7 @@ function ContentForm({
   onDone,
 }: {
   initial: ContentItem | null;
-  onSubmit: (values: ContentItem) => Promise<void>;
+  onSubmit: (values: Partial<ContentItem>) => Promise<void>;
   onDone: () => void;
 }) {
   const [form, setForm] = useState<ContentItem>(initial ?? EMPTY_FORM);
@@ -82,7 +82,10 @@ function ContentForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const parsed = contentFormSchema.safeParse(form);
+    const changes = initial
+      ? Object.fromEntries(Object.keys(EMPTY_FORM).filter((key) => form[key as keyof ContentItem] !== initial[key as keyof ContentItem]).map((key) => [key, form[key as keyof ContentItem]]))
+      : form;
+    const parsed = (initial ? contentPatchSchema : contentFormSchema).safeParse(changes);
     if (!parsed.success) {
       const fieldErrors: Partial<Record<keyof ContentItem, string>> = {};
       for (const issue of parsed.error.issues) {
@@ -104,7 +107,7 @@ function ContentForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
-      <ImageUploadField value={form.preview} onChange={(url) => setField("preview", url)} />
+      <ImageUploadField embeddedPreviewUrl={initial?.previewUrl} value={form.preview} onChange={(url) => setField("preview", url)} />
 
       <div className="space-y-2">
         <Label htmlFor="referensi">Referensi *</Label>

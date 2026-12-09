@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import useSWR from "swr";
 import { toast } from "sonner";
 import { Plus, Search, Users2 } from "lucide-react";
+import { PageOverview } from "@/components/layout/page-overview";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -13,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { PackageManager } from "@/components/kol/package-manager";
 import { KolTable } from "@/components/kol/kol-table";
 import { KolFormDrawer } from "@/components/kol/kol-form-drawer";
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
@@ -35,9 +37,11 @@ interface KolListResponse {
 }
 
 export default function KolPage() {
+  const [isInlineEditing, setIsInlineEditing] = useState(false);
   const { data, error, isLoading, mutate } = useSWR<KolListResponse>(
     "/api/kol",
-    fetcher
+    fetcher,
+    { revalidateOnFocus: !isInlineEditing }
   );
 
   const [search, setSearch] = useState("");
@@ -97,6 +101,22 @@ export default function KolPage() {
     }
   }
 
+  async function handleInlineSave(row: SheetRow<KolItem>, changes: Partial<KolItem>) {
+    const res = await fetch(`/api/kol/${row.rowNumber}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(changes),
+    });
+    const body = await res.json();
+    if (!res.ok) throw new ApiRequestError(body.error ?? "Gagal menyimpan perubahan.");
+    await mutate((current) => current ? {
+      ...current,
+      rows: current.rows.map((item) => item.rowNumber === row.rowNumber
+        ? { ...item, data: { ...item.data, ...changes } } : item),
+    } : current, { revalidate: false });
+    toast.success("Perubahan KOL berhasil disimpan.");
+  }
+
   async function handleQuickActionChange(row: SheetRow<KolItem>, action: string) {
     const previous = data;
     if (previous) {
@@ -146,14 +166,17 @@ export default function KolPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+    <div className="min-w-0">
+      <PageOverview kind="kol" total={rows.length} secondary={rows.filter((row) => row.data.scheduleUp.trim()).length} loading={isLoading} unavailable={!!error} />
+      <section className="data-panel space-y-5" aria-label="Daftar KOL">
+      <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">Daftar kolaborasi</h2><span className="text-xs text-muted-foreground">{error ? "Data tidak tersedia" : isLoading ? "Memuat…" : `${filteredRows.length} ditampilkan`}</span></div>
+      <fieldset disabled={isInlineEditing} className="flex min-w-0 flex-col gap-3 xl:flex-row xl:items-center xl:justify-between disabled:opacity-60">
+        <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <div className="relative w-full max-w-sm">
-            <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+            <Search className="absolute left-4 top-3.5 size-4 text-muted-foreground" />
             <Input
               placeholder="Cari username..."
-              className="pl-8"
+              className="pl-11" aria-label="Cari KOL"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -180,14 +203,15 @@ export default function KolPage() {
           </Select>
           <ActiveTabSwitcher target="kol" />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <PackageManager />
           <NewSheetTabDialog target="kol" />
           <Button onClick={openCreateDrawer}>
             <Plus className="size-4" />
             Tambah KOL
           </Button>
         </div>
-      </div>
+      </fieldset>
 
       {data && (
         <UnmappedColumnsWarning
@@ -224,8 +248,12 @@ export default function KolPage() {
           onEdit={openEditDrawer}
           onDelete={setDeletingRow}
           onQuickActionChange={handleQuickActionChange}
+          onSave={handleInlineSave}
+          onEditingChange={setIsInlineEditing}
         />
       )}
+
+      </section>
 
       <KolFormDrawer
         open={drawerOpen}

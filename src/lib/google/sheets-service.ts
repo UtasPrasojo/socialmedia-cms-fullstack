@@ -11,9 +11,8 @@ import type { FieldConfig, SheetRow, SheetTableResult } from "@/types";
  * 1. Sheets rows have no stable primary key. We use the row's live 1-based
  *    position as its id. This is fine for a small internal CMS with a handful of
  *    concurrent editors, but two admins editing at the exact same moment can
- *    race (edit-after-delete-by-someone-else shifts row numbers). We mitigate by
- *    always re-fetching the row range right before an update instead of trusting
- *    client-cached row content.
+ *    race (edit-after-delete-by-someone-else shifts row numbers). Cell-level
+ *    updates preserve untouched fields but do not solve concurrent row deletion.
  * 2. There is no server-side query/filter API for values — search & filter in
  *    this app happen client-side after a full-sheet fetch. Fine up to a few
  *    thousand rows; beyond that, consider mirroring into a real database.
@@ -117,7 +116,7 @@ export async function fetchSheetTable<T>(
 
   const { data } = await sheets.spreadsheets.values.get({
     spreadsheetId,
-    range: `'${title}'!${DATA_RANGE_COLUMNS}`,
+    range: `'${title.replace(/'/g, "''")}'!${DATA_RANGE_COLUMNS}`,
     valueRenderOption: "FORMATTED_VALUE",
     dateTimeRenderOption: "FORMATTED_STRING",
   });
@@ -184,7 +183,7 @@ export async function appendSheetRow<T extends object>(
 
   const result = await sheets.spreadsheets.values.append({
     spreadsheetId,
-    range: `'${title}'!A1`,
+    range: `'${title.replace(/'/g, "''")}'!A1`,
     valueInputOption: "USER_ENTERED",
     insertDataOption: "INSERT_ROWS",
     requestBody: { values: [row] },
@@ -198,7 +197,7 @@ export async function appendSheetRow<T extends object>(
 /**
  * Updates only the configured fields of an existing row, preserving any other
  * cell values already present in that row (the Sheets API overwrites the full
- * range you send, so we read-modify-write the row rather than blind-writing it).
+ * range you send, so we submit only the individual cells that actually changed).
  */
 export async function updateSheetRow<T extends object>(
   spreadsheetId: string,
@@ -215,31 +214,16 @@ export async function updateSheetRow<T extends object>(
   const columnMap = buildColumnMap(header, fields);
   assertAllFieldsMapped(fields, columnMap);
 
-  const width = Math.max(header.length, ...Object.values(columnMap).map((i) => i + 1));
-
-  const current = await sheets.spreadsheets.values.get({
+  // Write only submitted cells. Rewriting a formatted row destroys embedded
+  // images, formulas and rich hyperlinks in untouched cells.
+  const updates = fields.filter((field) => field.key in valueMap).map((field) => ({
+    range: `'${title.replace(/'/g, "''")}'!${columnLetter(columnMap[field.key])}${rowNumber}`,
+    values: [[serializeCell(valueMap[field.key])]],
+  }));
+  if (updates.length === 0) return;
+  await sheets.spreadsheets.values.batchUpdate({
     spreadsheetId,
-    range: `'${title}'!A${rowNumber}:Z${rowNumber}`,
-    valueRenderOption: "FORMATTED_VALUE",
-  });
-  const existingRow = current.data.values?.[0] ?? [];
-
-  const row = new Array(width).fill("");
-  for (let i = 0; i < width; i++) row[i] = existingRow[i] ?? "";
-  // Only overwrite cells for fields actually present in `values`, so a partial
-  // update (e.g. the KOL "quick action" dropdown sending just `{ action }`)
-  // never blanks out the row's other columns.
-  for (const field of fields) {
-    if (field.key in valueMap) {
-      row[columnMap[field.key]] = serializeCell(valueMap[field.key]);
-    }
-  }
-
-  await sheets.spreadsheets.values.update({
-    spreadsheetId,
-    range: `'${title}'!A${rowNumber}:${columnLetter(width - 1)}${rowNumber}`,
-    valueInputOption: "USER_ENTERED",
-    requestBody: { values: [row] },
+    requestBody: { valueInputOption: "USER_ENTERED", data: updates },
   });
 }
 
@@ -293,7 +277,7 @@ export async function createSheetTab(
 
   await sheets.spreadsheets.values.update({
     spreadsheetId,
-    range: `'${title}'!A1`,
+    range: `'${title.replace(/'/g, "''")}'!A1`,
     valueInputOption: "RAW",
     requestBody: { values: [fields.map((f) => f.label)] },
   });
@@ -393,7 +377,7 @@ async function getHeaderRow(spreadsheetId: string, gid: number): Promise<string[
   const sheets = getSheetsClient();
   const { data } = await sheets.spreadsheets.values.get({
     spreadsheetId,
-    range: `'${title}'!1:1`,
+    range: `'${title.replace(/'/g, "''")}'!1:1`,
     valueRenderOption: "FORMATTED_VALUE",
   });
   return data.values?.[0] ?? [];

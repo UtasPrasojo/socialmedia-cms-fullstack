@@ -123,3 +123,29 @@ export const kolFormSchema = z.object({
 });
 
 export type KolFormInput = z.infer<typeof kolFormSchema>;
+
+// Update payloads must not introduce create defaults for omitted cells.
+const optionalLink = (label: string) => z.string().trim().refine((value) => {
+  if (!value) return true;
+  try { return ["http:", "https:"].includes(new URL(value).protocol); }
+  catch { return false; }
+}, { message: `${label} harus berupa URL http/https yang valid` }).optional();
+
+export const kolPatchSchema = z.object({
+  username: z.string().trim().min(1, "Username wajib diisi").optional(),
+  keputusanSebelumNego: z.string().trim().optional(),
+  action: z.string().trim().optional(),
+  schedule: z.string().trim().optional(),
+  payment: z.string().trim().optional(),
+  paket: z.string().trim().optional(),
+  finalPrice: z.string().trim().regex(/^\d*$/, "Final price harus berupa angka bulat positif atau kosong").optional(),
+  scheduleUp: z.string().trim().optional(),
+  outputIg: optionalLink("Output IG"),
+  outputTiktok: optionalLink("Output TikTok"),
+});
+
+export function getKolChanges(original: KolItem, draft: KolItem): Partial<KolItem> {
+  return Object.fromEntries(KOL_FIELDS
+    .filter(({ key }) => draft[key].trim() !== original[key].trim())
+    .map(({ key }) => [key, draft[key].trim()]));
+}

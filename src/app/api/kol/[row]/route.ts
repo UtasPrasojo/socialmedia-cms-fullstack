@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { deleteKol, updateKol } from "@/lib/kol/service";
-import { kolFormSchema } from "@/lib/kol/schema";
+import { kolPatchSchema } from "@/lib/kol/schema";
 
 interface RouteParams {
   params: Promise<{ row: string }>;
@@ -19,7 +19,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
   }
 
   const body = await request.json().catch(() => null);
-  const parsed = kolFormSchema.partial().safeParse(body);
+  const parsed = kolPatchSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: parsed.error.issues[0]?.message ?? "Data tidak valid." },

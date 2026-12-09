@@ -1,3 +1,4 @@
+import { PACKAGE_SHEET_TITLE } from "@/lib/kol/packages/schema";
 import { NextRequest, NextResponse } from "next/server";
 import { listSpreadsheetTabs } from "@/lib/google/sheets-service";
 import { contentSheetConfig, kolSheetConfig } from "@/lib/config";
@@ -23,7 +24,7 @@ export async function GET(request: NextRequest) {
       listSpreadsheetTabs(target.spreadsheetId),
       target.getGid(),
     ]);
-    return NextResponse.json({ tabs, activeGid });
+    return NextResponse.json({ tabs: tabs.filter((tab) => tab.title !== PACKAGE_SHEET_TITLE), activeGid });
   } catch (error) {
     console.error("GET /api/sheets/tabs failed:", error);
     return NextResponse.json(

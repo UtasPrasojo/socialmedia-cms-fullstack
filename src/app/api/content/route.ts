@@ -4,8 +4,8 @@ import { contentFormSchema } from "@/lib/content/schema";
 
 export async function GET() {
   try {
-    const { rows, header, unmappedFields } = await listContent();
-    return NextResponse.json({ rows, header, unmappedFields });
+    const result = await listContent();
+    return NextResponse.json(result);
   } catch (error) {
     console.error("GET /api/content failed:", error);
     return NextResponse.json(

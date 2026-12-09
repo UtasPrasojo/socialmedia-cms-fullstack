@@ -1,5 +1,6 @@
 "use client";
 
+import { PackagePicker } from "./package-picker";
 import { useState } from "react";
 import {
   Sheet,
@@ -166,11 +167,7 @@ function KolForm({
         </div>
         <div className="space-y-2">
           <Label htmlFor="paket">Paket</Label>
-          <Input
-            id="paket"
-            value={form.paket}
-            onChange={(e) => setField("paket", e.target.value)}
-          />
+          <PackagePicker id="paket" value={form.paket} onChange={(value) => setField("paket", value)} disabled={isSaving} />
         </div>
       </div>
 

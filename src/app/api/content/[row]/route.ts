@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { deleteContent, updateContent } from "@/lib/content/service";
-import { contentFormSchema } from "@/lib/content/schema";
+import { contentPatchSchema } from "@/lib/content/schema";
 
 interface RouteParams {
   params: Promise<{ row: string }>;
@@ -19,7 +19,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
   }
 
   const body = await request.json().catch(() => null);
-  const parsed = contentFormSchema.partial().safeParse(body);
+  const parsed = contentPatchSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: parsed.error.issues[0]?.message ?? "Data tidak valid." },

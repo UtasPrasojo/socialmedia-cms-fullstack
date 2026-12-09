@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { ImageOff } from "lucide-react";
 import {
@@ -15,14 +16,16 @@ import { isValidUrl } from "@/lib/format";
  * next/image — the latter requires each remote host to be allow-listed ahead of
  * time in next.config, which doesn't fit "any URL an admin pastes in".
  */
-export function ImagePreview({ url }: { url: string }) {
+export function ImagePreview({ url, variant = "thumbnail" }: { url: string; variant?: "thumbnail" | "card" }) {
+  const card = variant === "card";
   const [open, setOpen] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const isSheetImage = /^\/api\/content\/images\?/.test(url);
 
-  if (!isValidUrl(url) || failed) {
+  if ((!isValidUrl(url) && !isSheetImage) || failedUrl === url) {
     return (
-      <div className="flex size-14 items-center justify-center rounded-md border bg-muted text-muted-foreground">
-        <ImageOff className="size-5" />
+      <div className={cn("flex items-center justify-center bg-muted text-muted-foreground", card ? "aspect-[4/3] w-full" : "size-14 rounded-md border")}>
+        {url && !isValidUrl(url) && !isSheetImage ? <span className="line-clamp-3 px-1 text-center text-xs" title={url}>{url}</span> : <ImageOff className="size-5" />}
       </div>
     );
   }
@@ -31,15 +34,17 @@ export function ImagePreview({ url }: { url: string }) {
     <>
       <button
         type="button"
+        aria-label="Perbesar preview gambar"
         onClick={() => setOpen(true)}
-        className="block size-14 overflow-hidden rounded-md border bg-muted transition hover:ring-2 hover:ring-primary/50"
+        className={cn("group block overflow-hidden bg-muted transition focus-visible:outline-2 focus-visible:outline-ring", card ? "aspect-[4/3] w-full" : "size-14 rounded-md border hover:ring-2 hover:ring-primary/50")}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={url}
           alt="Preview"
-          className="size-full object-cover"
-          onError={() => setFailed(true)}
+          className={cn("size-full", card ? "object-contain transition-transform duration-300 motion-safe:group-hover:scale-[1.025]" : "object-cover")}
+          loading="lazy"
+          onError={() => setFailedUrl(url)}
         />
       </button>
 

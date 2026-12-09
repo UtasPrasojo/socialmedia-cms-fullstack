@@ -4,7 +4,9 @@ import { useMemo, useState } from "react";
 import useSWR from "swr";
 import { toast } from "sonner";
 import { FileText, Plus, Search } from "lucide-react";
+import { PageOverview } from "@/components/layout/page-overview";
 import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { ContentTable } from "@/components/content/content-table";
 import { ContentFormDrawer } from "@/components/content/content-form-drawer";
@@ -22,6 +24,7 @@ interface ContentListResponse {
   rows: SheetRow<ContentItem>[];
   header: string[];
   unmappedFields: string[];
+  imageWarning?: string;
 }
 
 export default function ContentPage() {
@@ -42,7 +45,7 @@ export default function ContentPage() {
     const q = search.trim().toLowerCase();
     if (!q) return rows;
     return rows.filter((row) =>
-      [row.data.referensi, row.data.comment, row.data.linkFile]
+      [row.data.preview, row.data.referensi, row.data.comment, row.data.linkFile]
         .join(" ")
         .toLowerCase()
         .includes(q)
@@ -59,7 +62,7 @@ export default function ContentPage() {
     setDrawerOpen(true);
   }
 
-  async function handleSubmit(values: ContentItem) {
+  async function handleSubmit(values: Partial<ContentItem>) {
     try {
       if (editingRow) {
         await mutate(async (current) => {
@@ -112,21 +115,24 @@ export default function ContentPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+    <div className="min-w-0">
+      <PageOverview kind="content" total={rows.length} secondary={rows.filter((row) => row.data.linkFile.trim()).length} loading={isLoading} unavailable={!!error} />
+      <section className="data-panel space-y-5" aria-label="Daftar konten">
+      <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">Pustaka konten</h2><span className="text-xs text-muted-foreground">{error ? "Data tidak tersedia" : isLoading ? "Memuat…" : `${filteredRows.length} ditampilkan`}</span></div>
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <div className="relative w-full max-w-sm">
-            <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+            <Search className="absolute left-4 top-3.5 size-4 text-muted-foreground" />
             <Input
               placeholder="Cari referensi atau comment..."
-              className="pl-8"
+              className="pl-11" aria-label="Cari konten"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
           <ActiveTabSwitcher target="content" />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <NewSheetTabDialog target="content" />
           <Button onClick={openCreateDrawer}>
             <Plus className="size-4" />
@@ -134,6 +140,8 @@ export default function ContentPage() {
           </Button>
         </div>
       </div>
+
+      {data?.imageWarning && <Alert><AlertDescription>{data.imageWarning}</AlertDescription></Alert>}
 
       {data && (
         <UnmappedColumnsWarning
@@ -171,6 +179,8 @@ export default function ContentPage() {
           onDelete={setDeletingRow}
         />
       )}
+
+      </section>
 
       <ContentFormDrawer
         open={drawerOpen}

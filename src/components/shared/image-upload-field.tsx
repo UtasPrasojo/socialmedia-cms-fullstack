@@ -10,6 +10,7 @@ import { toast } from "sonner";
 
 interface ImageUploadFieldProps {
   value: string;
+  embeddedPreviewUrl?: string;
   onChange: (url: string) => void;
 }
 
@@ -18,7 +19,7 @@ interface ImageUploadFieldProps {
  * the returned URL is stored) or paste an existing image URL directly — both
  * paths end up writing a plain URL string into the sheet's "Preview" column.
  */
-export function ImageUploadField({ value, onChange }: ImageUploadFieldProps) {
+export function ImageUploadField({ value, onChange, embeddedPreviewUrl }: ImageUploadFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
 
@@ -46,11 +47,12 @@ export function ImageUploadField({ value, onChange }: ImageUploadFieldProps) {
   return (
     <div className="space-y-2">
       <Label>Preview Gambar</Label>
+      {embeddedPreviewUrl && <p className="text-xs text-muted-foreground">Gambar berasal dari spreadsheet. Biarkan kolom ini kosong untuk mempertahankannya, atau isi URL/upload untuk menggantinya.</p>}
       <div className="flex items-start gap-3">
         <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted">
-          {value && isValidUrl(value) ? (
+          {(value && isValidUrl(value)) || embeddedPreviewUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={value} alt="Preview" className="size-full object-cover" />
+            <img src={value && isValidUrl(value) ? value : embeddedPreviewUrl} alt="Preview" className="size-full object-cover" />
           ) : (
             <ImageOff className="size-5 text-muted-foreground" />
           )}

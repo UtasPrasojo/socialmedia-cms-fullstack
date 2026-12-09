@@ -39,6 +39,8 @@ export const CONTENT_FIELDS: FieldConfig<keyof ContentItem>[] = [
 ];
 
 export interface ContentItem {
+  /** Read-only image endpoint; never written back into the sheet. */
+  previewUrl?: string;
   preview: string;
   referensi: string;
   linkFile: string;
@@ -60,3 +62,14 @@ export const contentFormSchema = z.object({
 });
 
 export type ContentFormInput = z.infer<typeof contentFormSchema>;
+
+// PATCH validation must not apply create defaults: an omitted Preview must stay
+// omitted, otherwise editing a note would clear an embedded image in Sheets.
+export const contentPatchSchema = z.object({
+  preview: z.string().trim().optional(),
+  referensi: contentFormSchema.shape.referensi.optional(),
+  linkFile: z.string().trim().refine((value) => value === "" || /^https?:\/\//i.test(value), {
+    message: "Link file harus berupa URL (diawali http/https)",
+  }).optional(),
+  comment: z.string().trim().optional(),
+});

@@ -19,6 +19,7 @@ const ACTION_COLORS: Record<string, string> = {
 
 interface SelectActionProps {
   value: string;
+  label?: string;
   options: readonly string[];
   onChange: (value: string) => void;
   disabled?: boolean;
@@ -28,6 +29,7 @@ interface SelectActionProps {
 /** Generic status/action dropdown used for the KOL "Action" column and its filter bar. */
 export function SelectAction({
   value,
+  label = "Status kolaborasi",
   options,
   onChange,
   disabled,
@@ -40,8 +42,9 @@ export function SelectAction({
       disabled={disabled}
     >
       <SelectTrigger
+        aria-label={label}
         size="sm"
-        className={cn("w-36 font-medium", ACTION_COLORS[value])}
+        className={cn("w-36 min-h-11 lg:min-h-7 font-medium", ACTION_COLORS[value])}
       >
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>

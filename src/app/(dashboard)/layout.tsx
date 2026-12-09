@@ -1,5 +1,4 @@
 import { cookies } from "next/headers";
-import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth/session";
 
@@ -12,11 +11,10 @@ export default async function DashboardLayout({
   const session = await verifySessionToken(cookieStore.get(SESSION_COOKIE_NAME)?.value);
 
   return (
-    <div className="flex min-h-screen flex-1">
-      <Sidebar />
-      <div className="flex min-h-screen flex-1 flex-col">
+    <div className="workspace-frame">
+      <div className="workspace-shell">
         <Topbar username={session?.username ?? "Admin"} />
-        <main className="flex-1 overflow-x-hidden p-4 md:p-6">{children}</main>
+        <main className="min-w-0 flex-1 p-4 md:p-7 lg:p-9">{children}</main>
       </div>
     </div>
   );

@@ -229,3 +229,58 @@ dropdown **Tab aktif**, dan tombol "Tab Baru".
 - Preview gambar dirender dengan `<img>` biasa (bukan `next/image`) karena
   URL gambar bisa dari host mana saja (Drive, Blob, CDN apa pun) yang ditempel
   admin — `next/image` mewajibkan allow-list domain di depan.
+
+
+### Gambar dari Google Sheets
+
+Halaman Konten mendukung URL gambar pada kolom Preview serta gambar yang disisipkan
+ke sel/di atas sel. Server mengekspor **hanya tab aktif** sebagai XLSX menggunakan
+service account yang sama, membaca gambar dan posisi barisnya, lalu menyajikannya
+melalui endpoint `/api/content/images` yang memerlukan sesi login. Tidak perlu
+mengubah spreadsheet menjadi publik atau mengunggah ulang gambar lama.
+
+- URL gambar yang sudah ada tetap diprioritaskan. Teks seperti “Video suasana”
+  pada kolom Preview ditampilkan sebagai label.
+- Baris yang hanya berisi gambar juga muncul. Posisi gambar mengacu pada sudut
+  kiri atasnya, dengan memperhitungkan offset dan tinggi baris spreadsheet.
+- Saat edit, hanya field yang berubah dikirim. Gambar tertanam dan formula di
+  sel lain dipertahankan; URL preview internal tidak ditulis ke spreadsheet.
+- Cache gambar berlaku 60 detik per tab dan dibatalkan setelah perubahan dari CMS.
+  Perubahan langsung di Sheets dapat memerlukan sekitar satu menit lalu refresh.
+- Batas pembacaan mengikuti A1:Z1000. Ekspor dibatasi 80 MB, hasil ekstraksi
+  150 MB, dan cache gambar 64 MB. Format gambar: PNG, JPEG, GIF, WebP.
+- Gambar yang dihasilkan formula `IMAGE()` belum didukung oleh jalur ekspor ini.
+  Gunakan URL gambar langsung di Preview untuk kasus tersebut.
+- Jika ekspor gagal, data teks/URL tetap tampil dengan pesan peringatan.
+
+Uji regresi ekstraksi dan keamanan edit (Node.js 22.18+ dengan dukungan TypeScript):
+
+```bash
+node --import ./tests/register-ts.mjs --test tests/sheet-images.test.mjs
+```
+
+
+### Identitas dan tampilan Minduck
+
+Seluruh antarmuka menggunakan Inter dari `next/font`, termasuk form dan toast.
+Logo SVG bebek berada di `public/minduck.svg`; ikon aplikasi memakai `src/app/icon.svg`.
+Pada layar di bawah 1024 px, daftar Konten dan KOL ditampilkan sebagai kartu dengan
+aksi yang sama seperti tabel desktop.
+
+Motion reveal diadaptasi dari [React Bits AnimatedContent](https://reactbits.dev/animations/animated-content)
+dengan GSAP, durasi pendek, dan dukungan preferensi reduced motion. Source dan lisensi
+tersimpan di `src/components/react-bits/`. Tidak ada animasi berulang pada data.
+
+### Paket KOL
+
+Di `/kol`, **Kelola Paket** menyediakan tambah, lihat, edit, dan hapus paket. Nama wajib diisi dan unik (tanpa membedakan huruf besar/kecil); daftar menu diisi satu menu per baris melalui textarea dan otomatis dirapikan menjadi `- Nama menu`. Hapus memerlukan konfirmasi.
+
+Katalog disimpan pada tab **Minduck Paket KOL** di spreadsheet `KOL_SHEET_ID`. Tab dibuat otomatis saat paket pertama disimpan, tanpa konfigurasi environment tambahan, dan tidak ditampilkan pada pemilih tab data. Data paket menggunakan ID UUID dan penulisan RAW. Seperti penyimpanan Sheets lainnya, pemeriksaan nama unik bukan transaksi lintas beberapa admin; hindari membuat nama yang sama secara bersamaan.
+
+Paket dapat dipilih di drawer KOL dan saat mengedit baris tabel. Kolom Paket menyimpan salinan nama beserta daftar menu pada saat dipilih agar riwayat kolaborasi tetap utuh ketika katalog berubah atau dihapus. Pilih ulang paket untuk menggunakan versi terbaru. Nilai paket lama tetap tersedia sebagai pilihan tersimpan.
+
+#### Seeder paket A–D
+
+Jalankan `npm run seed:kol-packages -- --dry-run` untuk memeriksa rencana perubahan, lalu `npm run seed:kol-packages` untuk memasukkan paket A–D. Membutuhkan Node.js 22.18+ dengan dukungan TypeScript bawaan, serta konfigurasi Google Sheets yang sama dengan aplikasi (dibaca dari `.env*` melalui `@next/env`). Sumber menu ada di `scripts/kol-package-seeds.mjs`, mengikuti ejaan yang diberikan.
+
+Seeder mencocokkan nama tanpa membedakan huruf besar/kecil, memperbarui menu paket A–D yang sudah ada, melewati data yang sama, dan mempertahankan paket lain. Aman dijalankan ulang tanpa membuat duplikat; jangan jalankan beberapa seeder bersamaan. Pilihan Paket pada form dan tabel KOL otomatis membaca katalog ini lewat `/api/kol/packages`. Muat ulang halaman KOL setelah seeding. Paket yang sudah disimpan pada kolaborasi tetap berupa salinan sebelumnya.

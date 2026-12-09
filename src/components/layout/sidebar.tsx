@@ -1,9 +1,10 @@
 "use client";
 
+import { MinduckBrand } from "@/components/brand/minduck-brand";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { FileText, Users2, LayoutDashboard } from "lucide-react";
+import { FileText, Users2 } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/content", label: "Manajemen Konten", icon: FileText },
@@ -16,10 +17,7 @@ export function Sidebar() {
   return (
     <aside className="hidden w-64 shrink-0 border-r bg-background md:flex md:flex-col">
       <div className="flex h-16 items-center gap-2 border-b px-6">
-        <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-          <LayoutDashboard className="size-4.5" />
-        </div>
-        <span className="text-sm font-semibold tracking-tight">CMS Sosmed</span>
+        <MinduckBrand />
       </div>
 
       <nav className="flex-1 space-y-1 p-3">

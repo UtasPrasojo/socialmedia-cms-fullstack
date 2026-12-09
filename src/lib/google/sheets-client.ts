@@ -30,6 +30,17 @@ function getClientEmail() {
   return email;
 }
 
+let cachedAuth: InstanceType<typeof google.auth.JWT> | null = null;
+
+export function getSheetsAuth() {
+  cachedAuth ??= new google.auth.JWT({
+    email: getClientEmail(),
+    key: getPrivateKey(),
+    scopes: ["https://www.googleapis.com/auth/spreadsheets"],
+  });
+  return cachedAuth;
+}
+
 let cachedClient: sheets_v4.Sheets | null = null;
 
 /**
@@ -40,11 +51,7 @@ let cachedClient: sheets_v4.Sheets | null = null;
 export function getSheetsClient(): sheets_v4.Sheets {
   if (cachedClient) return cachedClient;
 
-  const auth = new google.auth.JWT({
-    email: getClientEmail(),
-    key: getPrivateKey(),
-    scopes: ["https://www.googleapis.com/auth/spreadsheets"],
-  });
+  const auth = getSheetsAuth();
 
   cachedClient = google.sheets({ version: "v4", auth });
   return cachedClient;

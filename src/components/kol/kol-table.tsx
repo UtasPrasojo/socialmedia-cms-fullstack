@@ -1,32 +1,31 @@
 "use client";
 
+import { useState } from "react";
+import { KolEditableRow } from "./kol-editable-row";
+import { KolCards } from "./kol-cards";
+import { RecordCardSkeleton } from "@/components/shared/record-card";
 import {
   Table,
   TableBody,
-  TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { LinkCell } from "@/components/shared/link-cell";
-import { SelectAction } from "@/components/shared/select-action";
 import { TableSkeleton } from "@/components/shared/table-skeleton";
-import { KOL_ACTION_OPTIONS } from "@/lib/kol/constants";
-import { formatRupiah } from "@/lib/format";
-import { Pencil, Trash2 } from "lucide-react";
 import type { SheetRow } from "@/types";
 import type { KolItem } from "@/lib/kol/schema";
 
 interface KolTableProps {
   rows: SheetRow<KolItem>[];
   isLoading: boolean;
+  onSave: (row: SheetRow<KolItem>, changes: Partial<KolItem>) => Promise<void>;
+  onEditingChange: (editing: boolean) => void;
   onEdit: (row: SheetRow<KolItem>) => void;
   onDelete: (row: SheetRow<KolItem>) => void;
   onQuickActionChange: (row: SheetRow<KolItem>, action: string) => void;
 }
 
-const COLUMN_COUNT = 11;
+const COLUMN_COUNT = 12;
 
 export function KolTable({
   rows,
@@ -34,9 +33,15 @@ export function KolTable({
   onEdit,
   onDelete,
   onQuickActionChange,
+  onSave,
+  onEditingChange,
 }: KolTableProps) {
+  const [editing, setEditing] = useState<number | null>(null);
   return (
-    <div className="overflow-x-auto rounded-lg border bg-background">
+    <>
+    {isLoading ? <RecordCardSkeleton /> : <KolCards rows={rows} onEdit={onEdit} onDelete={onDelete} onQuickActionChange={onQuickActionChange} />}
+    <p className="hidden lg:block mb-3 text-xs text-muted-foreground">Klik sel atau tombol Edit untuk mengubah baris. Periksa perubahan, lalu konfirmasi Simpan.</p>
+    <div className="hidden lg:block overflow-x-auto rounded-2xl border border-border/70 bg-white">
       <Table>
         <TableHeader>
           <TableRow>
@@ -51,62 +56,22 @@ export function KolTable({
             <TableHead className="min-w-28">SCHEDULE UP</TableHead>
             <TableHead className="w-24">OUTPUT IG</TableHead>
             <TableHead className="w-28">OUTPUT TIKTOK</TableHead>
-            <TableHead className="w-24 text-right">Aksi</TableHead>
+            <TableHead className="sticky right-0 z-10 min-w-44 bg-white text-right">Aksi</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {isLoading ? (
             <TableSkeleton columns={COLUMN_COUNT} />
           ) : (
-            rows.map((row, index) => (
-              <TableRow key={row.rowNumber}>
-                <TableCell className="text-muted-foreground">{index + 1}</TableCell>
-                <TableCell className="font-medium">{row.data.username}</TableCell>
-                <TableCell className="max-w-56">
-                  <p className="line-clamp-2 text-sm text-muted-foreground">
-                    {row.data.keputusanSebelumNego || "-"}
-                  </p>
-                </TableCell>
-                <TableCell>
-                  <SelectAction
-                    value={row.data.action}
-                    options={KOL_ACTION_OPTIONS}
-                    onChange={(value) => onQuickActionChange(row, value)}
-                  />
-                </TableCell>
-                <TableCell className="text-sm">{row.data.schedule || "-"}</TableCell>
-                <TableCell className="text-sm">{row.data.payment || "-"}</TableCell>
-                <TableCell className="text-sm">{row.data.paket || "-"}</TableCell>
-                <TableCell className="text-sm font-medium tabular-nums">
-                  {formatRupiah(row.data.finalPrice)}
-                </TableCell>
-                <TableCell className="text-sm">{row.data.scheduleUp || "-"}</TableCell>
-                <TableCell>
-                  <LinkCell url={row.data.outputIg} label="IG" />
-                </TableCell>
-                <TableCell>
-                  <LinkCell url={row.data.outputTiktok} label="TikTok" />
-                </TableCell>
-                <TableCell>
-                  <div className="flex justify-end gap-1">
-                    <Button variant="ghost" size="icon" onClick={() => onEdit(row)}>
-                      <Pencil className="size-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="text-destructive hover:text-destructive"
-                      onClick={() => onDelete(row)}
-                    >
-                      <Trash2 className="size-4" />
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))
+            rows.map((row, index) => <KolEditableRow key={row.rowNumber} row={row} index={index}
+              locked={editing !== null && editing !== row.rowNumber}
+              onStart={() => { setEditing(row.rowNumber); onEditingChange(true); }}
+              onFinish={() => { setEditing(null); onEditingChange(false); }}
+              onSave={onSave} onDelete={onDelete} />)
           )}
         </TableBody>
       </Table>
     </div>
+    </>
   );
 }
