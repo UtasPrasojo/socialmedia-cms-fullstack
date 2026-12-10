@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type ReactNode } from "react";
-import { DuckMark } from "@/components/brand/minduck-brand";
+import { GodzillaMark } from "@/components/brand/minduck-brand";
 import { RecordActions } from "@/components/shared/record-card";
 
 export function ShowcaseCard({ title, category, number, tabs, onEdit, onDelete }: {
@@ -19,7 +19,7 @@ export function ShowcaseCard({ title, category, number, tabs, onEdit, onDelete }
     <article className="showcase-card" data-tone={number % 2 ? "coral" : "amber"}>
       <header className="showcase-header">
         <div className="min-w-0"><p>{category}</p><h3 title={title}>{title}</h3></div>
-        <DuckMark className="size-14" />
+        <GodzillaMark className="size-14" />
       </header>
       <div className="showcase-tabs" role="tablist" aria-label={`Detail ${title}`}>
         {tabs.map((tab, index) => <button

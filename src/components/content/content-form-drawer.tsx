@@ -1,14 +1,15 @@
 "use client";
 
+import { WorkflowMascot } from "@/components/brand/workflow-mascot";
 import { useState } from "react";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  SheetFooter,
-} from "@/components/ui/sheet";
+  Dialog as Sheet,
+  DialogContent as SheetContent,
+  DialogHeader as SheetHeader,
+  DialogTitle as SheetTitle,
+  DialogDescription as SheetDescription,
+  DialogFooter as SheetFooter,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -40,8 +41,9 @@ export function ContentFormDrawer({
 }: ContentFormDrawerProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-md">
-        <SheetHeader>
+      <SheetContent className="workflow-modal workflow-form-modal">
+        <SheetHeader className="workflow-modal-heading">
+          <WorkflowMascot kind="content" action="input" />
           <SheetTitle>{initial ? "Edit Konten" : "Tambah Konten"}</SheetTitle>
           <SheetDescription>
             Data akan langsung disimpan ke Google Sheet Manajemen Konten.
@@ -100,13 +102,15 @@ function ContentForm({
     try {
       await onSubmit(parsed.data);
       onDone();
+    } catch {
+      // The parent displays the error; keep the form open for retry.
     } finally {
       setIsSaving(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
+    <form onSubmit={handleSubmit} className="workflow-form-body flex min-h-0 flex-col gap-4 overflow-y-auto">
       <ImageUploadField embeddedPreviewUrl={initial?.previewUrl} value={form.preview} onChange={(url) => setField("preview", url)} />
 
       <div className="space-y-2">
@@ -142,7 +146,7 @@ function ContentForm({
         />
       </div>
 
-      <SheetFooter className="mt-auto px-0">
+      <SheetFooter className="workflow-form-footer">
         <Button type="submit" disabled={isSaving} className="w-full">
           {isSaving && <Loader2 className="size-4 animate-spin" />}
           Simpan

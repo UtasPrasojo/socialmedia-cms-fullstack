@@ -9,16 +9,17 @@ import { FileText, MessageSquare } from "lucide-react";
 import type { SheetRow } from "@/types";
 import type { ContentItem } from "@/lib/content/schema";
 
-export function ContentCards({ rows, onEdit, onDelete }: {
+export function ContentCards({ rows, offset = 0, onEdit, onDelete }: {
+  offset?: number;
   rows: SheetRow<ContentItem>[];
   onEdit: (row: SheetRow<ContentItem>) => void;
   onDelete: (row: SheetRow<ContentItem>) => void;
 }) {
   return <div className="showcase-gallery lg:hidden">
     {rows.map((row, index) => {
-      const title = isValidUrl(row.data.referensi) ? `Referensi konten ${index + 1}` : row.data.referensi || `Konten ${index + 1}`;
+      const title = isValidUrl(row.data.referensi) ? `Referensi konten ${offset + index + 1}` : row.data.referensi || `Konten ${offset + index + 1}`;
       return <AnimatedContent key={row.rowNumber} distance={10} duration={0.35} delay={Math.min(index, 3) * 0.035}>
-        <ShowcaseCard title={title} category="Pustaka konten" number={index + 1} onEdit={() => onEdit(row)} onDelete={() => onDelete(row)} tabs={[
+        <ShowcaseCard title={title} category="Pustaka konten" number={offset + index + 1} onEdit={() => onEdit(row)} onDelete={() => onDelete(row)} tabs={[
           { label: "Preview", content: <>
             <div className="showcase-image"><ImagePreview url={row.data.previewUrl ?? row.data.preview} variant="card" /></div>
             <p className="showcase-caption">{row.data.comment || "Ketuk gambar untuk melihat preview lengkap."}</p>

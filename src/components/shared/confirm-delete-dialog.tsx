@@ -1,8 +1,9 @@
 "use client";
 
+import { WorkflowMascot } from "@/components/brand/workflow-mascot";
+import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -12,6 +13,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 interface ConfirmDeleteDialogProps {
+  kind?: "content" | "kol";
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title?: string;
@@ -21,6 +23,7 @@ interface ConfirmDeleteDialogProps {
 }
 
 export function ConfirmDeleteDialog({
+  kind = "content",
   open,
   onOpenChange,
   title = "Hapus data ini?",
@@ -29,21 +32,22 @@ export function ConfirmDeleteDialog({
   onConfirm,
 }: ConfirmDeleteDialogProps) {
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
+    <AlertDialog open={open} onOpenChange={(next) => { if (!isDeleting) onOpenChange(next); }}>
+      <AlertDialogContent className="workflow-modal workflow-delete-modal">
+        <AlertDialogHeader className="workflow-modal-heading">
+          <WorkflowMascot kind={kind} action="delete" />
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isDeleting}>Batal</AlertDialogCancel>
-          <AlertDialogAction
+          <Button
             onClick={onConfirm}
             disabled={isDeleting}
             className="bg-destructive text-white hover:bg-destructive/90"
           >
             {isDeleting ? "Menghapus..." : "Hapus"}
-          </AlertDialogAction>
+          </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

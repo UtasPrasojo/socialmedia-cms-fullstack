@@ -1,4 +1,5 @@
 "use client";
+import { WorkflowMascot } from "@/components/brand/workflow-mascot";
 import { useRef, useState } from "react";
 import useSWR from "swr";
 import { toast } from "sonner";
@@ -46,8 +47,8 @@ export function PackageManager() {
   return <>
     <Button variant="outline" onClick={() => { setOpen(true); setDraft(null); setDeleting(null); setMessage(""); }}><Package className="size-4" />Kelola Paket</Button>
     <Dialog open={open} onOpenChange={(next) => { if (!busy) setOpen(next); }}>
-      <DialogContent className="sm:max-w-2xl max-h-[90dvh] overflow-y-auto" showCloseButton={!busy}>
-        <DialogHeader><DialogTitle>Paket KOL</DialogTitle><DialogDescription>Susun paket dan menu untuk kolaborasi. Perubahan katalog tidak mengubah paket yang sudah tersimpan pada KOL.</DialogDescription></DialogHeader>
+      <DialogContent className="workflow-modal workflow-package-modal max-h-[90dvh] overflow-y-auto" showCloseButton={!busy}>
+        <DialogHeader className="workflow-modal-heading"><WorkflowMascot kind="kol" action={deleting ? "delete" : draft ? "input" : "manage"} /><DialogTitle>Paket KOL</DialogTitle><DialogDescription>Susun paket dan menu untuk kolaborasi. Perubahan katalog tidak mengubah paket yang sudah tersimpan pada KOL.</DialogDescription></DialogHeader>
         {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
         {draft ? <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
           <div className="space-y-2"><Label htmlFor="package-name">Nama paket</Label><Input id="package-name" autoFocus disabled={busy} value={draft.name} placeholder="Contoh: Paket Lunch" onChange={(event) => setDraft({ ...draft, name: event.target.value })} /></div>

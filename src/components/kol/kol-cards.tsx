@@ -10,7 +10,8 @@ import { CalendarDays, Link2 } from "lucide-react";
 import type { SheetRow } from "@/types";
 import type { KolItem } from "@/lib/kol/schema";
 
-export function KolCards({ rows, onEdit, onDelete, onQuickActionChange }: {
+export function KolCards({ rows, offset = 0, onEdit, onDelete, onQuickActionChange }: {
+  offset?: number;
   rows: SheetRow<KolItem>[];
   onEdit: (row: SheetRow<KolItem>) => void;
   onDelete: (row: SheetRow<KolItem>) => void;
@@ -18,7 +19,7 @@ export function KolCards({ rows, onEdit, onDelete, onQuickActionChange }: {
 }) {
   return <div className="showcase-gallery lg:hidden">
     {rows.map((row, index) => <AnimatedContent key={row.rowNumber} distance={10} duration={0.35} delay={Math.min(index, 3) * 0.035}>
-      <ShowcaseCard title={row.data.username || `KOL ${index + 1}`} category="Kolaborasi kreator" number={index + 1} onEdit={() => onEdit(row)} onDelete={() => onDelete(row)} tabs={[
+      <ShowcaseCard title={row.data.username || `KOL ${offset + index + 1}`} category="Kolaborasi kreator" number={offset + index + 1} onEdit={() => onEdit(row)} onDelete={() => onDelete(row)} tabs={[
         { label: "Ringkasan", content: <div className="showcase-copy">
           <div className="showcase-link"><span>Status</span><SelectAction label={`Status ${row.data.username}`} value={row.data.action} options={KOL_ACTION_OPTIONS} onChange={(value) => onQuickActionChange(row, value)} /></div>
           <div><p className="text-xs">Harga final</p><p className="showcase-price">{formatRupiah(row.data.finalPrice)}</p></div>

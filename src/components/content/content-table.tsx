@@ -19,6 +19,7 @@ import type { SheetRow } from "@/types";
 import type { ContentItem } from "@/lib/content/schema";
 
 interface ContentTableProps {
+  offset?: number;
   rows: SheetRow<ContentItem>[];
   isLoading: boolean;
   onEdit: (row: SheetRow<ContentItem>) => void;
@@ -27,10 +28,10 @@ interface ContentTableProps {
 
 const COLUMN_COUNT = 6;
 
-export function ContentTable({ rows, isLoading, onEdit, onDelete }: ContentTableProps) {
+export function ContentTable({ rows, offset = 0, isLoading, onEdit, onDelete }: ContentTableProps) {
   return (
     <>
-    {isLoading ? <RecordCardSkeleton /> : <ContentCards rows={rows} onEdit={onEdit} onDelete={onDelete} />}
+    {isLoading ? <RecordCardSkeleton /> : <ContentCards rows={rows} offset={offset} onEdit={onEdit} onDelete={onDelete} />}
     <div className="hidden lg:block overflow-x-auto rounded-2xl border border-border/70 bg-white">
       <Table>
         <TableHeader>
@@ -49,7 +50,7 @@ export function ContentTable({ rows, isLoading, onEdit, onDelete }: ContentTable
           ) : (
             rows.map((row, index) => (
               <TableRow key={row.rowNumber}>
-                <TableCell className="text-muted-foreground">{index + 1}</TableCell>
+                <TableCell className="text-muted-foreground">{offset + index + 1}</TableCell>
                 <TableCell>
                   <ImagePreview url={row.data.previewUrl ?? row.data.preview} />
                 </TableCell>

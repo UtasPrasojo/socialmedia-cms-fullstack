@@ -1,5 +1,7 @@
 "use client";
 
+import { usePagination } from "@/hooks/use-pagination";
+import { ListPagination } from "@/components/shared/list-pagination";
 import { useMemo, useState } from "react";
 import useSWR from "swr";
 import { toast } from "sonner";
@@ -33,6 +35,8 @@ export default function ContentPage() {
     fetcher
   );
 
+  const { data: tabState } = useSWR<{ activeGid: number }>("/api/sheets/tabs?target=content", fetcher);
+
   const [search, setSearch] = useState("");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingRow, setEditingRow] = useState<SheetRow<ContentItem> | null>(null);
@@ -51,6 +55,8 @@ export default function ContentPage() {
         .includes(q)
     );
   }, [rows, search]);
+
+  const pagination = usePagination(filteredRows, JSON.stringify([search, tabState?.activeGid]));
 
   function openCreateDrawer() {
     setEditingRow(null);
@@ -173,13 +179,15 @@ export default function ContentPage() {
         />
       ) : (
         <ContentTable
-          rows={filteredRows}
+          rows={pagination.rows}
+          offset={pagination.offset}
           isLoading={isLoading}
           onEdit={openEditDrawer}
           onDelete={setDeletingRow}
         />
       )}
 
+      {!error && !isLoading && <ListPagination {...pagination} />}
       </section>
 
       <ContentFormDrawer

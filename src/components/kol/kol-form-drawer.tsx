@@ -1,15 +1,16 @@
 "use client";
 
 import { PackagePicker } from "./package-picker";
+import { WorkflowMascot } from "@/components/brand/workflow-mascot";
 import { useState } from "react";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  SheetFooter,
-} from "@/components/ui/sheet";
+  Dialog as Sheet,
+  DialogContent as SheetContent,
+  DialogHeader as SheetHeader,
+  DialogTitle as SheetTitle,
+  DialogDescription as SheetDescription,
+  DialogFooter as SheetFooter,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -43,8 +44,9 @@ interface KolFormDrawerProps {
 export function KolFormDrawer({ open, onOpenChange, initial, onSubmit }: KolFormDrawerProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-md">
-        <SheetHeader>
+      <SheetContent className="workflow-modal workflow-form-modal">
+        <SheetHeader className="workflow-modal-heading">
+          <WorkflowMascot kind="kol" action="input" />
           <SheetTitle>{initial ? "Edit KOL" : "Tambah KOL"}</SheetTitle>
           <SheetDescription>
             Data akan langsung disimpan ke Google Sheet Manajemen KOL.
@@ -100,13 +102,15 @@ function KolForm({
     try {
       await onSubmit(parsed.data);
       onDone();
+    } catch {
+      // The parent displays the error; keep the form open for retry.
     } finally {
       setIsSaving(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
+    <form onSubmit={handleSubmit} className="workflow-form-body flex min-h-0 flex-col gap-4 overflow-y-auto">
       <div className="space-y-2">
         <Label htmlFor="username">Username *</Label>
         <Input
@@ -136,7 +140,7 @@ function KolForm({
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="schedule">Schedule</Label>
           <Input
@@ -156,7 +160,7 @@ function KolForm({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="payment">Payment</Label>
           <Input
@@ -208,7 +212,7 @@ function KolForm({
         )}
       </div>
 
-      <SheetFooter className="mt-auto px-0">
+      <SheetFooter className="workflow-form-footer">
         <Button type="submit" disabled={isSaving} className="w-full">
           {isSaving && <Loader2 className="size-4 animate-spin" />}
           Simpan

@@ -1,6 +1,6 @@
 "use client";
 
-import { DuckMark, MinduckBrand } from "@/components/brand/minduck-brand";
+import { GodzillaMark, MinduckBrand } from "@/components/brand/minduck-brand";
 import AnimatedContent from "@/components/react-bits/animated-content";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -76,7 +76,7 @@ export default function LoginPage() {
             <h2>Ide di kepala.<br />Beres di<br /><span>Minduck.</span></h2>
             <p className="mt-6 max-w-xs text-sm leading-relaxed">Rapikan konten. Temukan kolaborator.<br />Sisakan ruang untuk ide besar.</p>
           </AnimatedContent>
-          <AnimatedContent className="login-mascot" delay={0.2} distance={20} duration={0.65}><DuckMark className="size-full" /></AnimatedContent>
+          <AnimatedContent className="login-mascot" delay={0.2} distance={20} duration={0.65}><GodzillaMark className="size-full" /></AnimatedContent>
           <div className="login-story-footer"><span>KONTEN & KOLABORASI</span><span>MINDUCK</span></div>
         </section>
         <Suspense fallback={<div className="login-form-panel flex items-center justify-center" role="status"><Loader2 className="size-6 animate-spin" /><span className="sr-only">Memuat form login</span></div>}><AnimatedContent className="login-form-motion" delay={0.12} distance={12}><LoginForm /></AnimatedContent></Suspense>

@@ -178,9 +178,9 @@
 }
 .workspace-frame { min-height: 100dvh; padding: 22px; background: #d96248; }
 .workspace-shell { display: flex; flex-direction: column; min-height: calc(100dvh - 44px); max-width: 1800px; margin: auto; border-radius: 28px; background: var(--background); }
-.minduck-brand .duck-mark { transition: transform 250ms ease; }
+.minduck-brand .godzilla-mark { transition: transform 250ms ease; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  a:hover .minduck-brand .duck-mark { transform: rotate(-8deg); }
+  a:hover .minduck-brand .godzilla-mark { transform: rotate(-8deg); }
   .record-card:hover { border-color: #d2c5b7; }
 }
 .eyebrow { font-size: 10px; font-weight: 600; letter-spacing: .14em; color: var(--muted-foreground); }
@@ -268,3 +268,41 @@
 .showcase-actions [data-slot="button"]:last-child { color: var(--destructive); }
 @media (min-width: 640px) { .showcase-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 18px; } }
 @media (min-width: 1024px) { .showcase-gallery { display: none; } }
+
+/* Workflow illustrations and the coral-edged editorial modal family. */
+.workflow-mascot { width: 112px; height: 106px; object-fit: contain; flex-shrink: 0; }
+.overview-intro { display: flex; align-items: center; gap: 24px; min-width: 0; }
+.overview-mascot { width: 132px; height: 132px; }
+[data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"] { background: rgb(41 32 29 / 24%); backdrop-filter: blur(9px); }
+.workflow-modal[data-slot] { isolation: isolate; border-radius: 36px; padding: 30px; gap: 24px; width: calc(100% - 40px); max-width: 620px; max-height: calc(100dvh - 48px); background: #fffdfa; color: #33251f; border: 1px solid #fff; box-shadow: -7px 9px 0 #fa8067, 7px -6px 0 #fa8067, 0 28px 90px #3d211c30; }
+.workflow-modal-heading[data-slot] { display: flex; align-items: center; text-align: center; flex-direction: column; gap: 10px; flex-shrink: 0; }
+.workflow-modal-heading .workflow-mascot { margin-top: -8px; }
+.workflow-modal-heading [data-slot$="title"] { font-size: clamp(23px, 3vw, 30px); font-weight: 750; line-height: 1.15; letter-spacing: -.04em; color: #432b25; }
+.workflow-modal-heading [data-slot$="description"] { max-width: 420px; font-size: 13px; line-height: 1.65; color: #78645c; }
+.workflow-modal [data-slot="dialog-close"] { top: 16px; right: 16px; border-radius: 50%; background: #f5eee8; }
+.workflow-modal [data-slot$="footer"] { margin: 0; border: 0; border-radius: 0; padding: 8px 0 0; background: transparent; gap: 12px; }
+.workflow-modal [data-slot$="footer"] > button { flex: 1; min-height: 46px; border-radius: 16px; }
+.workflow-form-modal[data-slot] { display: flex; flex-direction: column; max-width: 680px; }
+.workflow-form-body { background: #f6f0eb; border: 1px solid #ece0d7; border-radius: 24px; padding: 22px; }
+.workflow-form-body input, .workflow-form-body textarea, .workflow-form-body select { background: #fffdfa; }
+.workflow-form-footer[data-slot] { position: sticky; bottom: -22px; margin: 0 -22px -22px; padding: 16px 22px; background: #f6f0eb; }
+.workflow-delete-modal[data-slot] { max-width: 480px; overflow-y: auto; }
+.workflow-delete-modal .workflow-mascot { width: 150px; height: 140px; }
+.workflow-review-modal[data-slot] { display: flex; flex-direction: column; max-width: 720px; }
+.workflow-review-modal > div.overflow-y-auto { min-height: 0; }
+.workflow-change { background: #f5eee8; border: 1px solid #eadfd6; }
+.workflow-change .grid > div:last-child { background: #fffdfa; border-radius: 12px; padding: 10px; }
+.workflow-change .grid > div:first-child { padding: 10px 0; }
+.workflow-package-modal[data-slot] { max-width: 680px; }
+@media (max-width: 640px) {
+  .overview-intro { gap: 14px; align-items: flex-start; }
+  .overview-mascot { width: 70px; height: 80px; }
+  .overview-heading h1 { font-size: 30px; }
+  .workflow-modal[data-slot] { width: calc(100% - 28px); max-height: calc(100dvh - 32px); padding: 20px; border-radius: 28px; gap: 16px; }
+  .workflow-modal-heading .workflow-mascot { width: 86px; height: 80px; }
+  .workflow-form-body { padding: 16px; border-radius: 18px; }
+  .workflow-form-footer[data-slot] { bottom: -16px; margin: 0 -16px -16px; padding: 12px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workflow-modal[data-slot] { animation: none; transition: none; }
+}

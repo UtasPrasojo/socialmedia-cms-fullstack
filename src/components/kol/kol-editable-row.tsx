@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkflowMascot } from "@/components/brand/workflow-mascot";
 import { PackagePicker } from "./package-picker";
 import { useEffect, useRef, useState } from "react";
 import { Check, Loader2, Pencil, Trash2, X } from "lucide-react";
@@ -86,10 +87,10 @@ export function KolEditableRow({ row, index, locked, onStart, onFinish, onSave, 
       </TableCell>
     </TableRow>
     <Dialog open={confirmation !== null} onOpenChange={(open) => { if (!open && !saving) setConfirmation(null); }}>
-      <DialogContent className="sm:max-w-xl" showCloseButton={!saving}>
-        <DialogHeader><DialogTitle>Simpan perubahan KOL?</DialogTitle><DialogDescription>Periksa perubahan untuk {original.username}. Hanya kolom berikut yang akan diperbarui di spreadsheet.</DialogDescription></DialogHeader>
+      <DialogContent className="workflow-modal workflow-review-modal" showCloseButton={!saving}>
+        <DialogHeader className="workflow-modal-heading"><WorkflowMascot kind="kol" action="input" /><DialogTitle>Simpan perubahan KOL?</DialogTitle><DialogDescription>Periksa perubahan untuk {original.username}. Hanya kolom berikut yang akan diperbarui di spreadsheet.</DialogDescription></DialogHeader>
         <div className="max-h-[50vh] space-y-3 overflow-y-auto">
-          {KOL_FIELDS.filter(({ key }) => confirmation && key in confirmation).map(({ key, label }) => <div key={key} className="rounded-xl border p-3"><p className="mb-2 text-sm font-semibold">{label}</p><div className="grid grid-cols-2 gap-4 text-sm"><div><p className="mb-1 text-xs text-muted-foreground">Sebelum</p><p className="break-all text-muted-foreground">{original[key] || "(kosong)"}</p></div><div><p className="mb-1 text-xs text-muted-foreground">Sesudah</p><p className="break-all whitespace-pre-line">{confirmation?.[key] || "(kosong)"}</p></div></div></div>)}
+          {KOL_FIELDS.filter(({ key }) => confirmation && key in confirmation).map(({ key, label }) => <div key={key} className="workflow-change rounded-2xl p-4"><p className="mb-2 text-sm font-semibold">{label}</p><div className="grid grid-cols-2 gap-4 text-sm"><div><p className="mb-1 text-xs text-muted-foreground">Sebelum</p><p className="break-all text-muted-foreground">{original[key] || "(kosong)"}</p></div><div><p className="mb-1 text-xs text-muted-foreground">Sesudah</p><p className="break-all whitespace-pre-line">{confirmation?.[key] || "(kosong)"}</p></div></div></div>)}
         </div>
         {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
         <DialogFooter><Button variant="outline" disabled={saving} onClick={() => setConfirmation(null)}>Kembali edit</Button><Button disabled={saving} onClick={save}>{saving && <Loader2 className="size-4 animate-spin" />}{saving ? "Menyimpan…" : "Ya, simpan perubahan"}</Button></DialogFooter>

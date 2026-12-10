@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-labelledby="title desc">
+<title id="title">Godzilla chibi</title>
+<desc id="desc">Godzilla coral duduk dengan mata silang, mulut zigzag dan duri kuning. Latar transparan.</desc>
+<g stroke="#A9231C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+<!-- Tail and pale yellow dorsal plates. -->
+<path d="M224 454 Q141 456 75 503 Q112 530 236 529Z" fill="#FF9D42"/>
+<path d="M85 492 L98 462 Q115 460 131 482 M137 473 L151 435 Q167 435 184 454 M180 420 L177 383 Q196 366 218 369 M210 339 L196 312 Q202 296 232 288" fill="#FFCA3A"/>
+<path d="M224 450 Q141 462 78 496 Q62 507 76 513 Q139 531 231 523" fill="#FA6555"/>
+<!-- Main silhouette leans gently to the right. -->
+<path d="M240 156 Q239 114 276 109 Q303 91 333 100 Q371 83 401 90 L417 82 Q434 86 443 98 Q478 102 490 136 Q506 165 501 194 Q523 227 514 267 L508 285 Q498 324 455 337 Q446 361 466 389 Q492 419 487 467 Q481 534 416 539 Q338 553 264 536 Q217 531 207 487 Q203 454 223 412 Q239 378 246 336 Q249 301 234 272 Q210 241 218 204Z" fill="#FA6555"/>
+<!-- Flat shadows match the hand-drawn reference. -->
+<path d="M231 246 Q245 269 260 285 Q277 300 264 337 Q257 381 237 414 L219 457 Q223 412 238 370 Q255 310 231 278Z" fill="#FF9D42" stroke="none"/>
+<path d="M341 330 Q397 346 455 321 Q438 358 395 358 Q362 352 341 330Z" fill="#FF9D42" stroke="none"/>
+<path d="M275 520 Q355 543 440 520 Q421 542 358 542 L286 540Z" fill="#FF9D42" stroke="none"/>
+<path d="M366 173 Q387 139 439 152 L468 175 Q413 161 366 187Z" fill="#FF9D42" stroke="none"/>
+<!-- Oversized mismatched button eyes. -->
+<path d="M232 162 C252 148 284 153 301 176 C322 205 312 239 288 250 C259 264 229 248 218 221 C210 199 214 175 232 162Z" fill="#FFF9F2"/>
+<path d="M435 100 Q464 88 482 110 Q503 135 486 164 Q478 176 460 174 Q429 169 422 146 Q414 118 435 100Z" fill="#FFF9F2"/>
+<path d="M242 196 L268 218 M264 189 L246 224 M453 118 L475 136 M470 116 L457 143" fill="none" stroke-width="9"/>
+<!-- Small nostrils and a simple jagged jaw. -->
+<path d="M405 218 Q415 211 426 219 M480 208 Q483 198 489 198" fill="none" stroke-width="6"/>
+<path d="M326 294 L350 268 Q354 265 357 269 L380 289 Q386 293 391 286 L407 263 Q410 259 415 262 L437 275 Q442 277 446 271 L465 244 L490 263" fill="none" stroke-width="7"/>
+<!-- Soft hanging arms. -->
+<path d="M331 380 Q350 407 358 437 Q366 462 346 468 Q328 471 309 452" fill="#FA6555"/>
+<path d="M432 378 Q420 409 421 435 Q421 458 438 457 Q457 458 464 432" fill="#FA6555"/>
+<path d="M317 451 Q333 466 346 459 M429 441 Q436 452 448 443" fill="none" stroke="#FF9D42" stroke-width="6"/>
+<!-- Two oversized feet, with the little zigzag toes. -->
+<path d="M207 440 L222 423 L240 433 L253 411 Q261 409 274 423 L286 417 Q300 426 305 450 Q311 475 303 507 Q291 551 259 559 Q231 565 212 547 Q194 526 185 486 L179 460 Q180 445 192 440Z" fill="#FA6555"/>
+<path d="M474 459 L486 434 L499 449 L513 427 Q521 428 526 444 L539 425 Q552 424 551 447 Q550 480 533 511 Q516 540 493 535 Q470 533 461 510 Q456 490 465 467Z" fill="#FA6555"/>
+<path d="M197 492 Q213 542 244 546 Q273 549 291 523 Q278 559 248 556 Q217 557 205 533Z" fill="#FF9D42" stroke="none"/>
+<path d="M473 502 Q485 529 505 524 Q525 520 540 484 Q530 528 506 535 Q484 540 473 520Z" fill="#FF9D42" stroke="none"/>
+</g>
+</svg>

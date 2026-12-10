@@ -1,5 +1,7 @@
 "use client";
 
+import { usePagination } from "@/hooks/use-pagination";
+import { ListPagination } from "@/components/shared/list-pagination";
 import { useMemo, useState } from "react";
 import useSWR from "swr";
 import { toast } from "sonner";
@@ -44,6 +46,8 @@ export default function KolPage() {
     { revalidateOnFocus: !isInlineEditing }
   );
 
+  const { data: tabState } = useSWR<{ activeGid: number }>("/api/sheets/tabs?target=kol", fetcher);
+
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState(ALL_STATUS);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -62,6 +66,8 @@ export default function KolPage() {
       return matchesSearch && matchesStatus;
     });
   }, [rows, search, statusFilter]);
+
+  const pagination = usePagination(filteredRows, JSON.stringify([search, tabState?.activeGid, statusFilter]));
 
   function openCreateDrawer() {
     setEditingRow(null);
@@ -243,7 +249,8 @@ export default function KolPage() {
         />
       ) : (
         <KolTable
-          rows={filteredRows}
+          rows={pagination.rows}
+          offset={pagination.offset}
           isLoading={isLoading}
           onEdit={openEditDrawer}
           onDelete={setDeletingRow}
@@ -253,6 +260,7 @@ export default function KolPage() {
         />
       )}
 
+      {!error && !isLoading && <ListPagination {...pagination} disabled={isInlineEditing} />}
       </section>
 
       <KolFormDrawer
@@ -262,7 +270,7 @@ export default function KolPage() {
         onSubmit={handleSubmit}
       />
 
-      <ConfirmDeleteDialog
+      <ConfirmDeleteDialog kind="kol"
         open={!!deletingRow}
         onOpenChange={(open) => !open && setDeletingRow(null)}
         isDeleting={isDeleting}
