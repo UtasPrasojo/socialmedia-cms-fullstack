@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Basic, Inter } from "next/font/google";
 import "./globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 
 const inter = Inter({
   variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const basic = Basic({
+  variable: "--font-basic",
+  weight: "400",
   subsets: ["latin"],
   display: "swap",
 });
@@ -23,7 +30,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${inter.variable} h-full antialiased`}
+      className={`${inter.variable} ${basic.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-muted/30">
         <TooltipProvider delay={200}>

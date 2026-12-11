@@ -9,7 +9,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-inter);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-inter);
+  --font-secondary: var(--font-basic);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -170,7 +171,7 @@
   }
 }
 
-/* Minduck: one typeface, warm paper surfaces, and deliberate motion. */
+/* Minduck: Inter headings, Basic secondary copy, and warm paper surfaces. */
 @layer base {
   body, button, input, select, textarea { font-family: var(--font-inter), Arial, sans-serif; }
   h1, h2, h3 { text-wrap: balance; }
@@ -306,3 +307,47 @@
 @media (prefers-reduced-motion: reduce) {
   .workflow-modal[data-slot] { animation: none; transition: none; }
 }
+
+/* Login photo: full-height editorial panel, compact banner on small screens. */
+.login-story-photo { min-width: 0; justify-content: flex-end; background: #36231b; color: #fff9ef; }
+.login-story-photo .login-photo { object-fit: cover; object-position: 52% 42%; }
+.login-photo-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(28 16 10 / 40%) 0%, transparent 30%, rgb(28 16 10 / 40%) 52%, rgb(28 16 10 / 92%) 100%); }
+.login-story-photo > .eyebrow { position: relative; z-index: 1; color: #fff3e4; margin-bottom: auto; }
+.login-story-photo .login-story-copy { position: relative; z-index: 1; margin-top: 200px; }
+.login-story-photo h2 { margin-top: 0; font-size: clamp(38px, 4vw, 54px); line-height: 1.06; letter-spacing: -.055em; }
+.login-story-photo h2 span { color: #ffb48d; }
+.login-story-photo p { color: #f4e6db; }
+.login-story-photo .login-mascot { position: absolute; z-index: 1; width: 84px; right: 24px; top: 65px; margin: 0; padding: 5px; border: 1px solid #ffffff38; border-radius: 22px; background: #fff9efeb; }
+.login-story-photo .login-story-footer { position: relative; z-index: 1; margin-top: 28px; padding-top: 20px; border-color: #ffffff40; color: #f4e6db; }
+@media (max-width: 767px) {
+  .login-story-photo { min-height: 220px; padding: 22px; }
+  .login-story-photo .login-photo { object-position: center 48%; }
+  .login-story-photo .login-photo-shade { background: linear-gradient(180deg, #20110950, #20110910 25%, #201109c9 100%); }
+  .login-story-photo .login-story-copy { margin-top: 62px; }
+  .login-story-photo h2 { max-width: 330px; font-size: clamp(26px, 7.4vw, 36px); }
+  .login-story-photo .login-mascot { top: 15px; right: 15px; width: 54px; border-radius: 15px; }
+  .login-story-photo > .eyebrow { max-width: calc(100% - 55px); font-size: 9px; }
+  .login-form-panel { padding: 26px 16px; }
+  .login-form-panel .minduck-brand { margin-bottom: 26px; }
+  .login-form-panel input { font-size: 16px; }
+}
+@media (max-width: 374px) {
+  .login-page { padding: 8px; }
+  .login-shell { padding: 7px; }
+  .login-form-panel { padding: 24px 10px; }
+  .login-form-panel h1 { font-size: 27px; }
+}
+.login-story-photo .login-mascot { height: 84px; bottom: auto; }
+@media (max-width: 767px) {
+  .login-story-photo .login-mascot { height: 54px; }
+}
+
+/* Basic is the secondary voice: supporting copy and form controls. */
+p, label, input, textarea, select, button, [data-slot="dialog-description"],
+[data-slot="alert-dialog-description"], [data-slot="select-value"],
+[data-slot="select-item"], .font-secondary {
+  font-family: var(--font-basic), Arial, sans-serif;
+}
+input, textarea, select, button, label { font-weight: 400; }
+input::placeholder, textarea::placeholder { font-family: inherit; }
+.minduck-brand, h1, h2, h3, h4, h5, h6 { font-family: var(--font-inter), Arial, sans-serif; }

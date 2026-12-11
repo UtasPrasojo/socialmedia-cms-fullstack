@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { GodzillaMark, MinduckBrand } from "@/components/brand/minduck-brand";
 import AnimatedContent from "@/components/react-bits/animated-content";
 import { Suspense, useState } from "react";
@@ -56,7 +57,7 @@ function LoginForm() {
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Konten dan kolaborasimu menunggu.</p>
       </div>
       <form onSubmit={handleSubmit} className="space-y-5">
-        <div className="space-y-2.5"><Label htmlFor="username">Username</Label><Input id="username" name="username" autoComplete="username" placeholder="Masukkan username" className="h-13 px-5" value={username} onChange={(e) => setUsername(e.target.value)} required autoFocus /></div>
+        <div className="space-y-2.5"><Label htmlFor="username">Username</Label><Input id="username" name="username" autoComplete="username" placeholder="Masukkan username" className="h-13 px-5" value={username} onChange={(e) => setUsername(e.target.value)} required /></div>
         <div className="space-y-2.5"><Label htmlFor="password">Password</Label><div className="relative"><Input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Masukkan password" className="h-13 pl-5 pr-14" value={password} onChange={(e) => setPassword(e.target.value)} required /><button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"} aria-pressed={showPassword} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-3 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">{showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</button></div></div>
         {error && <Alert variant="destructive" role="alert"><AlertDescription>{error}</AlertDescription></Alert>}
         <Button type="submit" className="mt-2 h-13 w-full justify-between px-6" disabled={isSubmitting}>{isSubmitting ? "Sedang masuk…" : "Masuk ke workspace"}{isSubmitting ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-5" />}</Button>
@@ -70,10 +71,12 @@ export default function LoginPage() {
   return (
     <main className="login-page">
       <div className="login-shell">
-        <section className="login-story">
+        <section className="login-story login-story-photo">
+          <Image src="/images/login-roast-duck.jpg" alt="Bebek panggang dengan kulit keemasan, disajikan bersama saus dan garnish" fill sizes="(max-width: 767px) 100vw, (max-width: 1120px) 50vw, 560px" preload className="login-photo" />
+          <div className="login-photo-shade" aria-hidden="true" />
           <span className="eyebrow">RUANG KERJA KREATIFMU</span>
-          <AnimatedContent delay={0.08} distance={22}>
-            <h2>Ide di kepala.<br />Beres di<br /><span>Minduck.</span></h2>
+          <AnimatedContent className="login-story-copy" delay={0.08} distance={22}>
+            <h2>Ide di kepala.<br />Beres di <span>Minduck.</span></h2>
             <p className="mt-6 max-w-xs text-sm leading-relaxed">Rapikan konten. Temukan kolaborator.<br />Sisakan ruang untuk ide besar.</p>
           </AnimatedContent>
           <AnimatedContent className="login-mascot" delay={0.2} distance={20} duration={0.65}><GodzillaMark className="size-full" /></AnimatedContent>

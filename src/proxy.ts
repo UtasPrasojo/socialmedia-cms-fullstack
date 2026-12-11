@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth/session";
 
 const PUBLIC_PATHS = ["/login"];
-const PUBLIC_BRAND_ASSETS = new Set(["/minduck.svg", "/mascots/godzilla.svg", "/icon.svg", ...["duck", "chicken"].flatMap((animal) => ["manage", "input", "delete"].map((action) => `/mascots/${animal}-${action}.svg`))]);
+const PUBLIC_BRAND_ASSETS = new Set(["/images/login-roast-duck.jpg", "/minduck.svg", "/mascots/godzilla.svg", "/icon.svg", ...["duck", "chicken"].flatMap((animal) => ["manage", "input", "delete"].map((action) => `/mascots/${animal}-${action}.svg`))]);
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

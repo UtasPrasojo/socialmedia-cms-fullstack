@@ -76,6 +76,7 @@ function ContentForm({
 }) {
   const [form, setForm] = useState<ContentItem>(initial ?? EMPTY_FORM);
   const [errors, setErrors] = useState<Partial<Record<keyof ContentItem, string>>>({});
+  const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   function setField<K extends keyof ContentItem>(key: K, value: ContentItem[K]) {
@@ -84,6 +85,7 @@ function ContentForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (isUploading || isSaving) return;
     const changes = initial
       ? Object.fromEntries(Object.keys(EMPTY_FORM).filter((key) => form[key as keyof ContentItem] !== initial[key as keyof ContentItem]).map((key) => [key, form[key as keyof ContentItem]]))
       : form;
@@ -111,7 +113,7 @@ function ContentForm({
 
   return (
     <form onSubmit={handleSubmit} className="workflow-form-body flex min-h-0 flex-col gap-4 overflow-y-auto">
-      <ImageUploadField embeddedPreviewUrl={initial?.previewUrl} value={form.preview} onChange={(url) => setField("preview", url)} />
+      <ImageUploadField onUploadingChange={setIsUploading} embeddedPreviewUrl={initial?.previewUrl} value={form.preview} onChange={(url) => setField("preview", url)} />
 
       <div className="space-y-2">
         <Label htmlFor="referensi">Referensi *</Label>
@@ -147,7 +149,7 @@ function ContentForm({
       </div>
 
       <SheetFooter className="workflow-form-footer">
-        <Button type="submit" disabled={isSaving} className="w-full">
+        <Button type="submit" disabled={isSaving || isUploading} className="w-full">
           {isSaving && <Loader2 className="size-4 animate-spin" />}
           Simpan
         </Button>
