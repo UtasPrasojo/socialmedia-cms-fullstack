@@ -1,5 +1,7 @@
 "use client";
 
+import { useIsAdmin } from "@/components/layout/access";
+
 import { usePagination } from "@/hooks/use-pagination";
 import { ListPagination } from "@/components/shared/list-pagination";
 import { useMemo, useState } from "react";
@@ -30,12 +32,13 @@ interface ContentListResponse {
 }
 
 export default function ContentPage() {
+  const isAdmin = useIsAdmin();
   const { data, error, isLoading, mutate } = useSWR<ContentListResponse>(
     "/api/content",
     fetcher
   );
 
-  const { data: tabState } = useSWR<{ activeGid: number }>("/api/sheets/tabs?target=content", fetcher);
+  const { data: tabState } = useSWR<{ activeGid: number }>(isAdmin ? "/api/sheets/tabs?target=content" : null, fetcher);
 
   const [search, setSearch] = useState("");
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -136,15 +139,15 @@ export default function ContentPage() {
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <ActiveTabSwitcher target="content" />
+          {isAdmin && <ActiveTabSwitcher target="content" />}
         </div>
-        <div className="flex flex-wrap gap-2">
+        {isAdmin && <div className="flex flex-wrap gap-2">
           <NewSheetTabDialog target="content" />
           <Button onClick={openCreateDrawer}>
             <Plus className="size-4" />
             Tambah Konten
           </Button>
-        </div>
+        </div>}
       </div>
 
       {data?.imageWarning && <Alert><AlertDescription>{data.imageWarning}</AlertDescription></Alert>}
@@ -165,11 +168,11 @@ export default function ContentPage() {
           title={rows.length === 0 ? "Belum ada data konten" : "Tidak ditemukan"}
           description={
             rows.length === 0
-              ? "Tambahkan konten pertama untuk mulai mengisi sheet."
+              ? isAdmin ? "Tambahkan konten pertama untuk mulai mengisi sheet." : "Belum ada data untuk ditampilkan."
               : "Coba ubah kata kunci pencarian."
           }
           action={
-            rows.length === 0 ? (
+            isAdmin && rows.length === 0 ? (
               <Button size="sm" onClick={openCreateDrawer}>
                 <Plus className="size-4" />
                 Tambah Konten

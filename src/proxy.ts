@@ -23,6 +23,12 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
+  if (session.role === "viewer" && pathname.startsWith("/api/")) {
+    const readable = ["/api/content", "/api/content/images", "/api/kol"];
+    if (!["GET", "HEAD"].includes(request.method) || !readable.includes(pathname)) {
+      return NextResponse.json({ error: "Akun ini hanya bisa melihat konten dan KOL." }, { status: 403 });
+    }
+  }
   return NextResponse.next();
 }
 

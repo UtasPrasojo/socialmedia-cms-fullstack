@@ -1,5 +1,7 @@
 "use client";
 
+import { useIsAdmin } from "@/components/layout/access";
+
 import { useId, useRef, useState, type ReactNode } from "react";
 import { GodzillaMark } from "@/components/brand/minduck-brand";
 import { RecordActions } from "@/components/shared/record-card";
@@ -12,6 +14,7 @@ export function ShowcaseCard({ title, category, number, tabs, onEdit, onDelete }
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const isAdmin = useIsAdmin();
   const id = useId();
   const [selected, setSelected] = useState(0);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -42,7 +45,7 @@ export function ShowcaseCard({ title, category, number, tabs, onEdit, onDelete }
         {tabs.map((tab, index) => <div key={tab.label} role="tabpanel" id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} tabIndex={0} hidden={selected !== index} className="showcase-panel">{tab.content}</div>)}
         <span className="showcase-number" aria-label={`Nomor ${number}`}>{String(number).padStart(2, "0")}</span>
       </div>
-      <footer className="showcase-actions"><RecordActions name={title} onEdit={onEdit} onDelete={onDelete} /></footer>
+      {isAdmin && <footer className="showcase-actions"><RecordActions name={title} onEdit={onEdit} onDelete={onDelete} /></footer>}
     </article>
   );
 }

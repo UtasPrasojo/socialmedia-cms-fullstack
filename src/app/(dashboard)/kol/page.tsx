@@ -1,5 +1,7 @@
 "use client";
 
+import { useIsAdmin } from "@/components/layout/access";
+
 import { usePagination } from "@/hooks/use-pagination";
 import { ListPagination } from "@/components/shared/list-pagination";
 import { useMemo, useState } from "react";
@@ -40,13 +42,14 @@ interface KolListResponse {
 
 export default function KolPage() {
   const [isInlineEditing, setIsInlineEditing] = useState(false);
+  const isAdmin = useIsAdmin();
   const { data, error, isLoading, mutate } = useSWR<KolListResponse>(
     "/api/kol",
     fetcher,
     { revalidateOnFocus: !isInlineEditing }
   );
 
-  const { data: tabState } = useSWR<{ activeGid: number }>("/api/sheets/tabs?target=kol", fetcher);
+  const { data: tabState } = useSWR<{ activeGid: number }>(isAdmin ? "/api/sheets/tabs?target=kol" : null, fetcher);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState(ALL_STATUS);
@@ -207,16 +210,16 @@ export default function KolPage() {
               ))}
             </SelectContent>
           </Select>
-          <ActiveTabSwitcher target="kol" />
+          {isAdmin && <ActiveTabSwitcher target="kol" />}
         </div>
-        <div className="flex flex-wrap gap-2">
+        {isAdmin && <div className="flex flex-wrap gap-2">
           <PackageManager />
           <NewSheetTabDialog target="kol" />
           <Button onClick={openCreateDrawer}>
             <Plus className="size-4" />
             Tambah KOL
           </Button>
-        </div>
+        </div>}
       </fieldset>
 
       {data && (
@@ -235,11 +238,11 @@ export default function KolPage() {
           title={rows.length === 0 ? "Belum ada data KOL" : "Tidak ditemukan"}
           description={
             rows.length === 0
-              ? "Tambahkan KOL pertama untuk mulai mengisi sheet."
+              ? isAdmin ? "Tambahkan KOL pertama untuk mulai mengisi sheet." : "Belum ada data untuk ditampilkan."
               : "Coba ubah kata kunci atau filter status."
           }
           action={
-            rows.length === 0 ? (
+            isAdmin && rows.length === 0 ? (
               <Button size="sm" onClick={openCreateDrawer}>
                 <Plus className="size-4" />
                 Tambah KOL

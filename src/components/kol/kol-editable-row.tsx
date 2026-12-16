@@ -1,5 +1,7 @@
 "use client";
 
+import { useIsAdmin } from "@/components/layout/access";
+
 import { WorkflowMascot } from "@/components/brand/workflow-mascot";
 import { PackagePicker } from "./package-picker";
 import { useEffect, useRef, useState } from "react";
@@ -21,6 +23,7 @@ export function KolEditableRow({ row, index, locked, onStart, onFinish, onSave, 
   onSave: (row: SheetRow<KolItem>, changes: Partial<KolItem>) => Promise<void>;
   onDelete: (row: SheetRow<KolItem>) => void;
 }) {
+  const isAdmin = useIsAdmin();
   const [draft, setDraft] = useState<KolItem | null>(null);
   const [original, setOriginal] = useState(row.data);
   const [errors, setErrors] = useState<Partial<Record<keyof KolItem, string>>>({});
@@ -79,12 +82,13 @@ export function KolEditableRow({ row, index, locked, onStart, onFinish, onSave, 
               <Input name={key} aria-label={`Edit ${field.label}`} aria-invalid={!!errors[key]} aria-describedby={errors[key] ? errorId : undefined} autoFocus={key === "username"} disabled={saving} value={draft[key]} inputMode={key === "finalPrice" ? "numeric" : field.type === "link" ? "url" : "text"} className="rounded-lg bg-white" onChange={(event) => { setDraft({ ...draft, [key]: event.target.value }); setErrors({ ...errors, [key]: undefined }); }} />}
             {errors[key] && <p id={errorId} role="alert" className="max-w-52 whitespace-normal text-xs text-destructive">{errors[key]}</p>}
           </div> : key === "finalPrice" ? <span className="font-medium tabular-nums">{formatRupiah(row.data[key])}</span> : field.type === "link" ? <LinkCell url={row.data[key]} label={key === "outputIg" ? "IG" : "TikTok"} /> :
+            !isAdmin ? <span className="whitespace-pre-line break-words">{row.data[key] || "—"}</span> :
             <button type="button" disabled={locked} onClick={start} aria-label={`Edit ${field.label} ${row.data.username}`} className="block w-full min-h-8 rounded text-left whitespace-normal break-words text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default"><span className={key === "paket" ? "whitespace-pre-line" : "line-clamp-2"}>{row.data[key] || "—"}</span></button>}
         </TableCell>;
       })}
-      <TableCell className="sticky right-0 z-10 min-w-44 border-l bg-white align-top">
+      {isAdmin && <TableCell className="sticky right-0 z-10 min-w-44 border-l bg-white align-top">
         {draft ? <div className="space-y-2"><p className="text-xs text-muted-foreground" role="status">{dirty ? "Perubahan belum disimpan" : "Belum ada perubahan"}</p><div className="flex gap-1"><Button size="sm" onClick={validate} disabled={!dirty || saving}><Check className="size-4" />Simpan</Button><Button size="sm" variant="outline" disabled={saving} onClick={cancel}><X className="size-4" />Batal</Button></div></div> : <div className="flex justify-end gap-1"><Button variant="ghost" size="sm" disabled={locked} onClick={start} aria-label={`Edit baris ${row.data.username}`}><Pencil className="size-4" />Edit</Button><Button variant="ghost" size="icon" disabled={locked} aria-label={`Hapus ${row.data.username}`} className="text-destructive" onClick={() => onDelete(row)}><Trash2 className="size-4" /></Button></div>}
-      </TableCell>
+      </TableCell>}
     </TableRow>
     <Dialog open={confirmation !== null} onOpenChange={(open) => { if (!open && !saving) setConfirmation(null); }}>
       <DialogContent className="workflow-modal workflow-review-modal" showCloseButton={!saving}>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useIsAdmin } from "@/components/layout/access";
+
 import { useState } from "react";
 import { KolEditableRow } from "./kol-editable-row";
 import { KolCards } from "./kol-cards";
@@ -38,11 +40,12 @@ export function KolTable({
   onSave,
   onEditingChange,
 }: KolTableProps) {
+  const isAdmin = useIsAdmin();
   const [editing, setEditing] = useState<number | null>(null);
   return (
     <>
     {isLoading ? <RecordCardSkeleton /> : <KolCards rows={rows} offset={offset} onEdit={onEdit} onDelete={onDelete} onQuickActionChange={onQuickActionChange} />}
-    <p className="hidden lg:block mb-3 text-xs text-muted-foreground">Klik sel atau tombol Edit untuk mengubah baris. Periksa perubahan, lalu konfirmasi Simpan.</p>
+    {isAdmin && <p className="hidden lg:block mb-3 text-xs text-muted-foreground">Klik sel atau tombol Edit untuk mengubah baris. Periksa perubahan, lalu konfirmasi Simpan.</p>}
     <div className="hidden lg:block overflow-x-auto rounded-2xl border border-border/70 bg-white">
       <Table>
         <TableHeader>
@@ -58,7 +61,7 @@ export function KolTable({
             <TableHead className="min-w-28">SCHEDULE UP</TableHead>
             <TableHead className="w-24">OUTPUT IG</TableHead>
             <TableHead className="w-28">OUTPUT TIKTOK</TableHead>
-            <TableHead className="sticky right-0 z-10 min-w-44 bg-white text-right">Aksi</TableHead>
+            {isAdmin && <TableHead className="sticky right-0 z-10 min-w-44 bg-white text-right">Aksi</TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>

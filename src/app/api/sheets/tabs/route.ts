@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth/admin";
 import { PACKAGE_SHEET_TITLE } from "@/lib/kol/packages/schema";
 import { NextRequest, NextResponse } from "next/server";
 import { listSpreadsheetTabs } from "@/lib/google/sheets-service";
@@ -11,6 +12,8 @@ function resolveTarget(target: string | null) {
 
 /** Lists every tab in the relevant spreadsheet plus which one is currently active. */
 export async function GET(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const target = resolveTarget(request.nextUrl.searchParams.get("target"));
   if (!target) {
     return NextResponse.json(

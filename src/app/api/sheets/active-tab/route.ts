@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth/admin";
 import { NextRequest, NextResponse } from "next/server";
 import { setActiveTabGid } from "@/lib/google/sheets-service";
 import { contentSheetConfig, kolSheetConfig } from "@/lib/config";
@@ -8,6 +9,8 @@ import { contentSheetConfig, kolSheetConfig } from "@/lib/config";
  * shared by every admin instantly — no env var edit or redeploy needed.
  */
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const body = await request.json().catch(() => null);
   const target = body?.target;
   const gid = Number(body?.gid);

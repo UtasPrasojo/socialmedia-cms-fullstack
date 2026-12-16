@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth/admin";
 import { NextRequest, NextResponse } from "next/server";
 import { put } from "@vercel/blob";
 
@@ -13,6 +14,8 @@ const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
  * cell — see lib/content/schema.ts (`type: "image"`).
  */
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const formData = await request.formData().catch(() => null);
   const file = formData?.get("file");
 

@@ -18,9 +18,9 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  let isValid: boolean;
+  let account;
   try {
-    isValid = await verifyCredentials(username, password);
+    account = await verifyCredentials(username, password);
   } catch (error) {
     console.error("Login config error:", error);
     return NextResponse.json(
@@ -29,14 +29,14 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (!isValid) {
+  if (!account) {
     return NextResponse.json(
       { error: "Username atau password salah." },
       { status: 401 }
     );
   }
 
-  const token = await createSessionToken({ username });
+  const token = await createSessionToken(account);
   const response = NextResponse.json({ ok: true });
   response.cookies.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,

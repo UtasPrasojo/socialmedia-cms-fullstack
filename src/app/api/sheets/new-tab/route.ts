@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth/admin";
 import { NextRequest, NextResponse } from "next/server";
 import { createSheetTab } from "@/lib/google/sheets-service";
 import { contentSheetConfig, kolSheetConfig } from "@/lib/config";
@@ -14,6 +15,8 @@ import { KOL_FIELDS } from "@/lib/kol/schema";
  * into that env var.
  */
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const body = await request.json().catch(() => null);
   const target = body?.target;
   const title = typeof body?.title === "string" ? body.title.trim() : "";

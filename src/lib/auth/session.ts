@@ -13,6 +13,7 @@ function getSecretKey() {
 
 export interface SessionPayload {
   username: string;
+  role: "admin" | "viewer";
 }
 
 export async function createSessionToken(payload: SessionPayload): Promise<string> {
@@ -31,7 +32,10 @@ export async function verifySessionToken(
   try {
     const { payload } = await jwtVerify(token, getSecretKey());
     if (typeof payload.username !== "string") return null;
-    return { username: payload.username };
+    const { username, role } = payload;
+    if (role === "admin" && username === process.env.ADMIN_USERNAME) return { username, role };
+    if (role === "viewer" && username === process.env.VIEWER_USERNAME) return { username, role };
+    return null;
   } catch {
     return null;
   }

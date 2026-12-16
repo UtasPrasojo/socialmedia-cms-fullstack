@@ -1,5 +1,7 @@
 "use client";
 
+import { useIsAdmin } from "@/components/layout/access";
+
 import { MinduckBrand } from "@/components/brand/minduck-brand";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -15,6 +17,7 @@ const NAV_ITEMS = [
 ];
 
 export function Topbar({ username }: { username: string }) {
+  const isAdmin = useIsAdmin();
   const pathname = usePathname();
   const router = useRouter();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -47,7 +50,7 @@ export function Topbar({ username }: { username: string }) {
       </nav>
       <div className="ml-auto flex items-center gap-3">
         <div className="hidden size-10 items-center justify-center rounded-full bg-[#ffe2d4] font-semibold text-[#963e2b] sm:flex">{username.slice(0, 1).toUpperCase()}</div>
-        <div className="hidden text-sm lg:block"><p className="font-semibold">{username}</p><p className="text-xs text-muted-foreground">Workspace admin</p></div>
+        <div className="hidden text-sm lg:block"><p className="font-semibold">{username}</p><p className="text-xs text-muted-foreground">{isAdmin ? "Workspace admin" : "Hanya lihat"}</p></div>
         <Button variant="outline" onClick={handleLogout} disabled={isLoggingOut} aria-label="Keluar dari akun" className="bg-white">
           {isLoggingOut ? <Loader2 className="size-4 animate-spin" /> : <LogOut className="size-4" />}<span className="hidden sm:inline">Keluar</span>
         </Button>

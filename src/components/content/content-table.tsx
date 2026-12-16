@@ -1,5 +1,7 @@
 "use client";
 
+import { useIsAdmin } from "@/components/layout/access";
+
 import { ContentCards } from "./content-cards";
 import { RecordCardSkeleton } from "@/components/shared/record-card";
 import {
@@ -29,6 +31,7 @@ interface ContentTableProps {
 const COLUMN_COUNT = 6;
 
 export function ContentTable({ rows, offset = 0, isLoading, onEdit, onDelete }: ContentTableProps) {
+  const isAdmin = useIsAdmin();
   return (
     <>
     {isLoading ? <RecordCardSkeleton /> : <ContentCards rows={rows} offset={offset} onEdit={onEdit} onDelete={onDelete} />}
@@ -41,7 +44,7 @@ export function ContentTable({ rows, offset = 0, isLoading, onEdit, onDelete }: 
             <TableHead>Referensi</TableHead>
             <TableHead>Link File</TableHead>
             <TableHead className="min-w-48">Comment</TableHead>
-            <TableHead className="w-24 text-right">Aksi</TableHead>
+            {isAdmin && <TableHead className="w-24 text-right">Aksi</TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -65,7 +68,7 @@ export function ContentTable({ rows, offset = 0, isLoading, onEdit, onDelete }: 
                     {row.data.comment || "-"}
                   </p>
                 </TableCell>
-                <TableCell className="align-top">
+                {isAdmin && <TableCell className="align-top">
                   <div className="flex justify-end gap-1">
                     <Button variant="ghost" size="icon" aria-label="Edit content" onClick={() => onEdit(row)}>
                       <Pencil className="size-4" />
@@ -80,7 +83,7 @@ export function ContentTable({ rows, offset = 0, isLoading, onEdit, onDelete }: 
                       <Trash2 className="size-4" />
                     </Button>
                   </div>
-                </TableCell>
+                </TableCell>}
               </TableRow>
             ))
           )}

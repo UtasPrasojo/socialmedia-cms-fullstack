@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth/admin";
 import { NextRequest, NextResponse } from "next/server";
 import { deleteKol, updateKol } from "@/lib/kol/service";
 import { kolPatchSchema } from "@/lib/kol/schema";
@@ -12,6 +13,8 @@ function parseRowNumber(raw: string): number | null {
 }
 
 export async function PUT(request: NextRequest, { params }: RouteParams) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const { row } = await params;
   const rowNumber = parseRowNumber(row);
   if (rowNumber === null) {
@@ -40,6 +43,8 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 }
 
 export async function DELETE(_request: NextRequest, { params }: RouteParams) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const { row } = await params;
   const rowNumber = parseRowNumber(row);
   if (rowNumber === null) {
